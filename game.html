@@ -1,0 +1,1969 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <title>星光便利店：团子的午夜班</title>
+  <style>
+    :root {
+      --bg-deep: #131c38;
+      --night-1: #1B2A4A;
+      --night-2: #2B3E63;
+      --card: #262f63;
+      --accent: #FFD166;
+      --neon: #FFE9A8;
+      --orange: #F5A85C;
+      --orange-deep: #E0813C;
+      --apron: #2B4C7E;
+      --mint: #4ecdc4;
+      --pink: #ff6b8b;
+      --text: #f7f8fc;
+      --muted: #b6c0e0;
+      --cream: #FFF4E3;
+    }
+
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(180deg, #101a33 0%, var(--night-1) 52%, var(--night-2) 100%);
+      background-attachment: fixed;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+      touch-action: manipulation;
+    }
+
+    .game-shell {
+      position: relative;
+      width: 100%;
+      max-width: 800px;
+      background: rgba(20, 28, 58, 0.92);
+      border: 2px solid rgba(255, 209, 102, 0.35);
+      border-radius: 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      transition: box-shadow 0.4s ease;
+    }
+
+    .game-shell.fever {
+      box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.55), 0 0 64px rgba(255, 209, 102, 0.35), 0 20px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    /* 菜单内容较高：打开菜单时撑起外壳，避免关键信息需要滚动 */
+    .game-shell.menu-open { min-height: 700px; }
+
+    #shaker { position: relative; z-index: 1; will-change: transform; }
+
+    .bg-star {
+      position: absolute;
+      border-radius: 50%;
+      background: var(--neon);
+      pointer-events: none;
+      z-index: 0;
+      animation: twinkle var(--tw, 3s) ease-in-out infinite;
+      animation-delay: var(--td, 0s);
+    }
+    @keyframes twinkle { 0%, 100% { opacity: 0.12; } 50% { opacity: 0.65; } }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 18px;
+      background: rgba(15, 20, 46, 0.8);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+    .brand-badge {
+      width: 40px; height: 40px; flex: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--orange), var(--accent));
+      display: grid; place-items: center;
+      font-size: 22px;
+      box-shadow: 0 4px 12px rgba(245, 168, 92, 0.4);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      color: var(--neon);
+      letter-spacing: 0.5px;
+      text-shadow: 0 0 10px rgba(255, 233, 168, 0.45);
+      white-space: nowrap;
+    }
+
+    .brand p { margin: 2px 0 0; font-size: 11.5px; color: var(--muted); }
+
+    .stats { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      display: flex; align-items: center; gap: 5px;
+      white-space: nowrap;
+    }
+    .stat-pill strong { color: var(--accent); font-size: 14px; }
+    .stat-pill.pop { animation: pillPop 0.3s ease; }
+    @keyframes pillPop { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      font-size: 15px;
+      cursor: pointer;
+      display: grid; place-items: center;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .icon-btn:hover { background: rgba(255, 209, 102, 0.18); }
+    .icon-btn:active { transform: scale(0.92); }
+
+    .fever-bar-wrap {
+      padding: 9px 18px 0;
+      display: flex; align-items: center; gap: 10px;
+      font-size: 11.5px; color: var(--muted);
+    }
+    #feverLabel { white-space: nowrap; min-width: 96px; }
+    .fever-track {
+      flex: 1; height: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .fever-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--mint), var(--accent), var(--pink));
+      transition: width 0.2s ease;
+      border-radius: 999px;
+    }
+    .game-shell.fever .fever-fill { animation: pulseBar 0.5s infinite alternate; }
+    @keyframes pulseBar { from { filter: brightness(1); } to { filter: brightness(1.45); } }
+    #feverHint { white-space: nowrap; }
+
+    .stage { padding: 14px 18px 18px; position: relative; }
+
+    #fx { position: absolute; inset: 0; pointer-events: none; z-index: 15; }
+
+    .customers-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      min-height: 240px;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .slot {
+      background: rgba(255, 255, 255, 0.04);
+      border: 2px dashed rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      padding: 10px 10px 12px;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 5px;
+      position: relative;
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+      overflow: hidden;
+    }
+    .slot.occupied {
+      background: var(--card);
+      border: 2px solid rgba(255, 209, 102, 0.35);
+      cursor: pointer;
+    }
+    .slot.occupied:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .slot.targeted { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.22); }
+    .slot.pop { animation: slotPop 0.42s ease; }
+    @keyframes slotPop { 0% { transform: scale(1); } 35% { transform: scale(1.07); } 100% { transform: scale(1); } }
+    .slot .empty-hint { color: rgba(255, 255, 255, 0.22); font-size: 12.5px; margin: auto; text-align: center; line-height: 1.7; }
+
+    .bubble {
+      background: #fff;
+      color: #1c2242;
+      border-radius: 13px;
+      padding: 5px 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex; align-items: center; gap: 5px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+      position: relative;
+      max-width: 100%;
+      line-height: 1.35;
+    }
+    .bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -6px; left: 50%;
+      transform: translateX(-50%);
+      border-width: 6px 6px 0;
+      border-style: solid;
+      border-color: #fff transparent transparent;
+    }
+    .bubble.react { background: var(--cream); font-size: 11px; font-weight: 600; }
+
+    .avatar-ring {
+      width: 62px; height: 62px;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      font-size: 36px;
+      border: 3px solid var(--mint);
+      background: rgba(255, 255, 255, 0.06);
+      transition: border-color 0.3s ease;
+      animation: avatarBob 2.6s ease-in-out infinite;
+      margin-top: 2px;
+    }
+    @keyframes avatarBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    .slot.leaving .avatar-ring { animation: leaveFade 0.85s ease forwards; }
+    @keyframes leaveFade { to { opacity: 0; transform: translateY(14px) scale(0.85); } }
+
+    .customer-name { font-size: 12.5px; font-weight: 700; color: var(--text); }
+    .customer-role { font-size: 10.5px; color: var(--muted); }
+    .demand {
+      font-size: 10.5px;
+      color: var(--muted);
+      font-style: italic;
+      text-align: center;
+      line-height: 1.45;
+      min-height: 2.9em;
+      padding: 0 2px;
+    }
+
+    .patience-track {
+      width: 100%; height: 7px;
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: auto;
+    }
+    .patience-fill { height: 100%; width: 100%; background: var(--mint); border-radius: 999px; }
+
+    .hint-strip {
+      position: relative;
+      z-index: 6;
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--neon);
+      background: rgba(255, 209, 102, 0.1);
+      border: 1px dashed rgba(255, 209, 102, 0.35);
+      border-radius: 10px;
+      padding: 5px 10px;
+      margin: 0 auto 10px;
+      max-width: 560px;
+      transition: opacity 0.6s ease;
+    }
+    .hint-strip.hidden { opacity: 0; pointer-events: none; }
+
+    .counter {
+      background: linear-gradient(180deg, #323c75 0%, #232a57 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 5;
+    }
+
+    .tuanzi-box { display: flex; align-items: center; gap: 10px; min-width: 210px; flex: 1; }
+
+    .tuanzi-wrap {
+      width: 92px; height: 92px; flex: none;
+      animation: idleBob 3.2s ease-in-out infinite;
+    }
+    @keyframes idleBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    .tuanzi-wrap.bounce { animation: tpop 0.4s ease; }
+    @keyframes tpop { 0% { transform: scale(1); } 35% { transform: scale(1.16) rotate(-5deg); } 100% { transform: scale(1); } }
+    .tuanzi-wrap.err { animation: shakeX 0.34s ease; }
+    @keyframes shakeX { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
+    .tuanzi-wrap svg { width: 100%; height: 100%; display: block; }
+
+    .tuanzi-wrap .eyes-wide { display: none; }
+    .tuanzi-wrap .mouth-happy { display: none; }
+    .tuanzi-wrap.fever .eyes-sleepy { display: none; }
+    .tuanzi-wrap.fever .eyes-wide { display: block; }
+    .tuanzi-wrap.fever .badge-star { filter: drop-shadow(0 0 6px #FFD166); }
+    .tuanzi-wrap.happy .mouth-idle { display: none; }
+    .tuanzi-wrap.happy .mouth-happy { display: block; }
+
+    .tuanzi-say {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--accent);
+      max-width: 220px;
+    }
+
+    .actions { display: flex; gap: 10px; flex: 1.4; justify-content: flex-end; flex-wrap: wrap; min-width: 300px; }
+
+    .serve-btn {
+      flex: 1;
+      min-width: 108px;
+      min-height: 64px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 8px 8px 7px;
+      cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-family: inherit;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.2s ease;
+    }
+    .serve-btn:hover { background: rgba(255, 209, 102, 0.18); border-color: var(--accent); transform: translateY(-2px); }
+    .serve-btn:active { transform: scale(0.95); }
+    .serve-btn .icon { font-size: 24px; line-height: 1.1; }
+    .serve-btn .label { font-size: 12.5px; font-weight: 700; }
+    .serve-btn .desc { font-size: 9.5px; color: var(--muted); }
+    .serve-btn .hotkey {
+      font-size: 10px; color: var(--muted);
+      background: rgba(0, 0, 0, 0.25);
+      padding: 1px 7px; border-radius: 6px;
+    }
+    .serve-btn.nudge { animation: shakeX 0.3s ease; }
+    .game-shell.fever .serve-btn { border-color: rgba(255, 209, 102, 0.55); box-shadow: inset 0 0 14px rgba(255, 209, 102, 0.18); }
+
+    .float-tip {
+      position: absolute;
+      pointer-events: none;
+      font-weight: 800;
+      font-size: 17px;
+      z-index: 25;
+      transform: translateX(-50%);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+      animation: floatUp 0.95s ease forwards;
+      white-space: nowrap;
+    }
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translate(-50%, 8px) scale(0.8); }
+      18% { opacity: 1; transform: translate(-50%, 0) scale(1.08); }
+      100% { opacity: 0; transform: translate(-50%, -46px) scale(1); }
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(13, 18, 40, 0.92);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      /* 用 auto 外边距居中：内容超高时从顶部开始滚动，避免 flex 居中裁掉顶部 */
+      justify-content: flex-start;
+      align-items: center;
+      text-align: center;
+      padding: 26px 22px;
+      z-index: 40;
+      overflow-y: auto;
+      gap: 4px;
+    }
+    .overlay.hidden { display: none; }
+    .overlay > :first-child { margin-top: auto; }
+    .overlay > :last-child { margin-bottom: auto; }
+    .overlay h2 { margin: 4px 0 8px; font-size: 26px; color: var(--accent); }
+    .overlay p { margin: 4px 0; max-width: 500px; line-height: 1.7; color: var(--muted); font-size: 13.5px; }
+
+    .neon-sign {
+      font-size: clamp(28px, 6vw, 40px);
+      font-weight: 900;
+      color: var(--neon);
+      letter-spacing: 8px;
+      margin: 6px 0 2px;
+      text-shadow: 0 0 8px rgba(255, 233, 168, 0.9), 0 0 26px rgba(255, 209, 102, 0.55), 0 0 52px rgba(245, 168, 92, 0.35);
+      animation: neonBreath 3.4s ease-in-out infinite;
+    }
+    @keyframes neonBreath { 0%, 100% { opacity: 1; } 50% { opacity: 0.86; } }
+    .neon-sign .flicker { animation: flicker 5s infinite; display: inline-block; }
+    @keyframes flicker {
+      0%, 89%, 91%, 94%, 100% { opacity: 1; }
+      90% { opacity: 0.3; }
+      95% { opacity: 0.55; }
+      96% { opacity: 1; }
+    }
+    .sign-sub { font-size: 12px; color: var(--muted); letter-spacing: 2px; margin-bottom: 10px; }
+
+    .menu-tuanzi { width: 132px; height: 132px; margin: 2px 0 6px; }
+
+    .night-list { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 430px; margin: 8px 0; }
+
+    .night-btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.07);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .night-btn:hover { border-color: var(--accent); background: rgba(255, 209, 102, 0.12); transform: translateY(-1px); }
+    .night-btn:active { transform: scale(0.98); }
+    .night-btn.locked { opacity: 0.45; }
+    .night-btn .nb-best { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+    .night-btn.nudge { animation: shakeX 0.3s ease; }
+
+    .menu-records { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.8; }
+    .menu-help { font-size: 11.5px; color: var(--muted); margin-top: 6px; line-height: 1.8; }
+    .menu-help kbd {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 5px;
+      padding: 0 6px;
+      font-family: inherit;
+      font-size: 11px;
+    }
+    .shop-rule { font-size: 11.5px; color: var(--neon); opacity: 0.75; margin-top: 10px; font-style: italic; }
+
+    .card-customer {
+      display: flex; align-items: center; gap: 12px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px dashed rgba(255, 209, 102, 0.4);
+      border-radius: 14px;
+      padding: 10px 16px;
+      margin: 10px 0;
+      max-width: 430px;
+      text-align: left;
+    }
+    .card-customer .cc-avatar { font-size: 34px; }
+    .card-customer .cc-name { font-size: 13.5px; font-weight: 700; color: var(--text); }
+    .card-customer .cc-line { font-size: 11.5px; color: var(--muted); font-style: italic; margin-top: 2px; line-height: 1.5; }
+    .card-customer.hidden { display: none; }
+
+    .primary-btn {
+      background: linear-gradient(135deg, var(--orange), var(--accent));
+      color: #1c1f33;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 30px;
+      font-size: 15.5px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(245, 168, 92, 0.35);
+      transition: transform 0.15s ease;
+      margin-top: 10px;
+    }
+    .primary-btn:hover { transform: scale(1.04); }
+    .primary-btn:active { transform: scale(0.97); }
+
+    .ghost-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 10px 24px;
+      font-size: 13.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      margin-top: 10px;
+    }
+    .ghost-btn:hover { border-color: var(--accent); transform: scale(1.03); }
+
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+    .end-comment {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px dashed rgba(255, 209, 102, 0.45);
+      border-radius: 14px;
+      padding: 12px 18px;
+      max-width: 470px;
+      font-size: 13.5px;
+      line-height: 1.8;
+      color: var(--neon);
+      margin: 8px 0;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      width: 100%;
+      max-width: 480px;
+      margin: 10px 0 4px;
+    }
+    .result-card { background: rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 10px 6px; }
+    .result-card .val { font-size: 20px; font-weight: 800; color: var(--accent); }
+    .result-card .lbl { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+    .growth-line { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.8; }
+    .new-record {
+      display: inline-block;
+      color: var(--pink);
+      font-weight: 800;
+      animation: recPulse 0.9s ease infinite alternate;
+    }
+    @keyframes recPulse { from { transform: scale(1); } to { transform: scale(1.1); } }
+
+    .milk-note { font-size: 12px; color: var(--cream); opacity: 0.9; margin-top: 6px; font-style: italic; }
+
+    @media (max-width: 620px) {
+      body { padding: 6px; align-items: flex-start; }
+      .game-shell.menu-open { min-height: 620px; }
+      .header { padding: 10px 12px; }
+      .brand h1 { font-size: 13.5px; white-space: normal; }
+      .brand p { display: none; }
+      .stat-pill { font-size: 11px; padding: 4px 8px; }
+      .stat-pill strong { font-size: 12.5px; }
+      .stage { padding: 10px 10px 14px; }
+      .customers-row { gap: 7px; min-height: 205px; }
+      .slot { padding: 8px 6px 10px; border-radius: 14px; }
+      .bubble { font-size: 10.5px; padding: 4px 8px; }
+      .avatar-ring { width: 48px; height: 48px; font-size: 27px; border-width: 2.5px; }
+      .customer-name { font-size: 11px; }
+      .customer-role { font-size: 9.5px; }
+      .demand { display: none; }
+      .counter { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px; }
+      .tuanzi-box { min-width: 0; }
+      .tuanzi-wrap { width: 68px; height: 68px; }
+      .tuanzi-say { font-size: 11.5px; max-width: none; }
+      .actions { min-width: 0; }
+      .serve-btn { min-width: 86px; min-height: 58px; padding: 6px 4px; }
+      .serve-btn .icon { font-size: 20px; }
+      .serve-btn .desc { display: none; }
+      .result-grid { grid-template-columns: repeat(2, 1fr); }
+      .overlay { padding: 18px 14px; justify-content: flex-start; }
+      .overlay h2 { font-size: 21px; }
+      .menu-tuanzi { width: 96px; height: 96px; }
+    }
+
+    @media (max-height: 640px) {
+      .customers-row { min-height: 190px; }
+      .menu-tuanzi { width: 84px; height: 84px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell" id="shell">
+    <div id="shaker">
+      <header class="header">
+        <div class="brand">
+          <div class="brand-badge">🐱</div>
+          <div>
+            <h1>星光便利店：团子的午夜班</h1>
+            <p id="nightLabel">本店不收钱，只收叹气</p>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat-pill" title="星光得分">✨ <strong id="score">0</strong></div>
+          <div class="stat-pill" id="comboPill" title="连击">🔥 <strong id="combo">0</strong></div>
+          <div class="stat-pill" id="servedPill" title="已治愈">🍢 <strong id="served">0/0</strong></div>
+          <div class="stat-pill" title="剩余时间">⏰ <strong id="timer">60</strong></div>
+          <button class="icon-btn" id="muteBtn" title="声音开关（M）" aria-label="声音开关">🔊</button>
+          <button class="icon-btn" id="pauseBtn" title="暂停（P）" aria-label="暂停">⏸</button>
+        </div>
+      </header>
+
+      <div class="fever-bar-wrap">
+        <span id="feverLabel">叹气星光瓶</span>
+        <div class="fever-track"><div class="fever-fill" id="feverFill"></div></div>
+        <span id="feverHint">正确出餐 +20%</span>
+      </div>
+
+      <main class="stage" id="stage">
+        <canvas id="fx"></canvas>
+
+        <div class="customers-row" id="customersRow">
+          <div class="slot" data-slot="0"></div>
+          <div class="slot" data-slot="1"></div>
+          <div class="slot" data-slot="2"></div>
+        </div>
+
+        <div class="hint-strip hidden" id="hintStrip"></div>
+
+        <div class="counter">
+          <div class="tuanzi-box">
+            <div class="tuanzi-wrap" id="tuanziWrap"></div>
+            <div class="tuanzi-say" id="tuanziSay" role="status">凌晨两点，营业开始！</div>
+          </div>
+          <div class="actions">
+            <button class="serve-btn" data-item="coffee" aria-label="星光冰美式，按键1">
+              <span class="icon">☕</span>
+              <span class="label">冰镇星光美式</span>
+              <span class="desc">把焦虑冻成碎冰</span>
+              <span class="hotkey">按键 1</span>
+            </button>
+            <button class="serve-btn" data-item="oden" aria-label="热气腾腾关东煮，按键2">
+              <span class="icon">🍢</span>
+              <span class="label">热气关东煮</span>
+              <span class="desc">专治胃凉心凉</span>
+              <span class="hotkey">按键 2</span>
+            </button>
+            <button class="serve-btn" data-item="bun" aria-label="云朵好梦包，按键3">
+              <span class="icon">☁️</span>
+              <span class="label">云朵好梦包</span>
+              <span class="desc">一觉睡到自然醒</span>
+              <span class="hotkey">按键 3</span>
+            </button>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <div class="overlay" id="menuOverlay">
+      <div class="neon-sign">星光便利<span class="flicker">店</span></div>
+      <div class="sign-sub">团子的午夜班 · 凌晨 0:00–5:00 · 只招待还没睡着的夜行人类</div>
+      <div class="menu-tuanzi tuanzi-wrap" id="menuTuanzi"></div>
+      <div class="night-list" id="nightList"></div>
+      <div class="menu-records" id="menuRecords"></div>
+      <div class="menu-help">
+        <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 或点击餐品出餐 · 点击顾客切换目标 · <kbd>P</kbd> 暂停 · <kbd>M</kbd> 静音<br/>
+        集满「叹气星光瓶」触发星光大爆发（得分 ×2）
+      </div>
+      <div class="shop-rule">店规第一条：不收钱，只收叹气。</div>
+    </div>
+
+    <div class="overlay hidden" id="cardOverlay">
+      <h2 id="cardTitle">第一夜</h2>
+      <p id="cardGoal"></p>
+      <div class="card-customer hidden" id="cardCustomer">
+        <div class="cc-avatar" id="ccAvatar"></div>
+        <div>
+          <div class="cc-name" id="ccName"></div>
+          <div class="cc-line" id="ccLine"></div>
+        </div>
+      </div>
+      <p id="cardTip" style="font-size:12px;"></p>
+      <button class="primary-btn" id="cardStart">打卡上班</button>
+    </div>
+
+    <div class="overlay hidden" id="pauseOverlay">
+      <h2>⏸ 已暂停</h2>
+      <p>夜风把霓虹灯吹得晃了晃。客人们都很有耐心——大概。</p>
+      <div class="btn-row">
+        <button class="primary-btn" id="resumeBtn">继续值班</button>
+        <button class="ghost-btn" id="pauseRetryBtn">重开本夜</button>
+        <button class="ghost-btn" id="pauseMenuBtn">回菜单</button>
+      </div>
+      <p style="font-size:11.5px;margin-top:12px;">提示：按 <kbd>P</kbd> 或 <kbd>Esc</kbd> 也可以继续。切换标签页时会自动暂停。</p>
+    </div>
+
+    <div class="overlay hidden" id="endOverlay">
+      <h2 id="endTitle">午夜班结束</h2>
+      <div class="end-comment" id="endComment"></div>
+      <div class="result-grid">
+        <div class="result-card"><div class="val" id="finalScore">0</div><div class="lbl">收集星光</div></div>
+        <div class="result-card"><div class="val" id="finalServed">0</div><div class="lbl">治愈夜归人</div></div>
+        <div class="result-card"><div class="val" id="finalCombo">0</div><div class="lbl">最高连击</div></div>
+        <div class="result-card"><div class="val" id="finalPerfect">0</div><div class="lbl">完美出餐</div></div>
+      </div>
+      <div class="growth-line" id="growthLine"></div>
+      <div class="milk-note hidden" id="milkNote">打烊时，团子递来一杯不在菜单上的热牛奶：「辛苦啦，干杯。」</div>
+      <div class="btn-row">
+        <button class="primary-btn hidden" id="btnNext">下一夜</button>
+        <button class="primary-btn" id="btnRetry">再上一班</button>
+        <button class="ghost-btn" id="btnMenu">回菜单</button>
+      </div>
+    </div>
+  </div>
+  <noscript>本游戏需要启用 JavaScript。</noscript>
+  <script>
+(() => {
+"use strict";
+
+/* =========================================================
+ * 星光便利店：团子的午夜班 · 升级版
+ * 单文件 HTML5 游戏，无外部依赖，可离线双击运行。
+ * 角色 / 配色 / 台词依据 docs/character_bible.md（SSOT）。
+ * ========================================================= */
+
+// ---------- 菜单 ----------
+const ITEMS = {
+  coffee: { name: "冰镇星光美式", icon: "☕" },
+  oden:   { name: "热气关东煮",   icon: "🍢" },
+  bun:    { name: "云朵好梦包",   icon: "☁️" }
+};
+const ITEM_KEYS = Object.keys(ITEMS);
+
+// ---------- 顾客（与小说角色一一对应） ----------
+const CUSTOMERS = {
+  linzhou: {
+    name: "林舟", role: "修 Bug 程序员", avatar: "🧑‍💻",
+    arrival: ["等这个版本上线……就能来吃饭了。", "趁服务器编译的间隙，来一单。", "这个点还醒着的，都是同类。"],
+    orders: {
+      coffee: ["冰美式。把焦虑冻成碎冰。", "星光美式，要冰的——脑子正打结。"],
+      oden: ["关东煮。胃凉了，心也凉。", "萝卜和鱼丸，汤多一点。"],
+      bun: ["云朵好梦包……想睡到自然醒，别梦到老板发消息。"]
+    },
+    thanks: ["谢谢，感觉这个 Bug 可以明天再修了。", "收到。叹气已经装瓶了。", "肩膀好像没那么酸了。"],
+    timeout: ["（肩膀垮下）……那就继续修吧。", "没事，我早就习惯了。"]
+  },
+  xiaoman: {
+    name: "小满", role: "赶稿插画师", avatar: "🎨",
+    arrival: ["求你了，截稿日……让我喘口气！", "这张必须画完！先垫垫肚子！", "嘿嘿，夜里的灵感最多。"],
+    orders: {
+      coffee: ["冰美式！画笔不能停，眼睛不能闭。"],
+      oden: ["关东煮！手冷了画不动线稿。"],
+      bun: ["云朵好梦包！好想睡个自然醒，求而不得啊。"]
+    },
+    thanks: ["噗嗤，谢谢！改天把你画成封面！", "满血复活！这张一定画完！", "星光 +1，灵感 +10！"],
+    timeout: ["我是不是废了……画不动了……", "（趴在桌上）死线又逼近了一格……"]
+  },
+  ache: {
+    name: "阿澈", role: "失眠夜猫子", avatar: "🦉",
+    forcedItem: "oden",
+    arrival: ["……嗯。（安静坐下）", "望了一会儿窗，走了进来。", "降噪耳机摘下来了，想听听热汤的声音。"],
+    orders: { oden: ["喝汤就行。"] },
+    thanks: ["……嗯。好喝。", "（微微点头）谢谢。", "汤很暖。谢谢你。"],
+    timeout: ["（无声地站起身，轻轻点了点头。）"]
+  },
+  laochen: {
+    name: "老陈", role: "末班车司机", avatar: "🚌",
+    arrival: ["嘿嘿，104 路收车了，顺道过来一趟！", "跟你说，这巷子里就属你家的灯最亮！", "开末班车的人的夜，从你这一口开始。"],
+    orders: {
+      coffee: ["黑咖啡！开了一晚车，眼神不能糊！"],
+      oden: ["关东煮！胃里暖了，方向才稳！"],
+      bun: ["来个包子！吃完这口，末班车也到家咯。"]
+    },
+    thanks: ["嘿嘿！灯在，人就散不了！", "好喝！明天这班车的夜宵还找你！", "跟你说，你这店，半夜十二点以后最好吃。"],
+    timeout: ["没事没事，我就是个开公交车的，哪能顿顿都有着……"]
+  },
+  susu: {
+    name: "苏苏", role: "熬夜考研党", avatar: "📚",
+    arrival: ["再做一道题就睡……哦不对，先买个夜宵。", "明天还要模考……得补充体力。", "（抱着一摞资料，在门口犹豫了一下）"],
+    orders: {
+      coffee: ["咖啡！再做一套模拟卷，得撑住！"],
+      oden: ["关东煮……手暖了，翻书才快。"],
+      bun: ["云朵好梦包……好想一觉睡到自然醒，一个梦都不做。"]
+    },
+    thanks: ["谢谢！感觉又能做对一道大题了！", "那我……再做一道题就睡！", "呜呜，谢谢你，模考一定过！"],
+    timeout: ["没事没事……明天再模考一次好了……"]
+  }
+};
+
+// ---------- 团子台词（出自设定表） ----------
+const TUANZI = {
+  ok: [
+    "搞定收工，叹气已装瓶✨",
+    "辛苦啦，干杯！明天别加班～",
+    "本猫手速可是全城第一。",
+    "哼，本猫的店，星光全城第一！",
+    "这一单，闭着眼（并不）都能接住。"
+  ],
+  err: ["喵呜！拿错餐品啦！", "哎呀，客人要的不是这个！", "手滑了手滑了，冷静！"],
+  idle: [
+    "别叫本猫可爱，本猫是店长。",
+    "本猫只是……在观察夜行人类。",
+    "凌晨两点，巷子里只有星光和本猫。",
+    "这叫在岗训练，术语叫『猫体工学研究』。",
+    "有些叹气呀……还在等谁来接。",
+    "货架最上面的空瓶，永远留着。"
+  ],
+  timeout: ["哎呀，忘记招待客人了！", "客人们等不及，化作星尘走了……", "本猫只是……一时手慢！"],
+  fever: ["星光大爆发！整条巷子都亮啦！", "今晚的星光，全城第一！"],
+  wave: ["夜还长着呢……（本猫有点困）", "客人们越来越急了，稳住！"]
+};
+
+// ---------- 夜班配置（平衡参数见 docs/game_design.md） ----------
+const NIGHTS = [
+  {
+    id: 1, name: "第一夜 · 初来乍到", duration: 60, target: 10,
+    patience: 14, patienceRamp: 0.15, spawnStart: 3.4, spawnEnd: 2.6,
+    pool: ["linzhou", "xiaoman", "ache"], newCustomer: null,
+    tip: "新手提示：看气泡 → 点顾客选中 → 按 1/2/3 或点餐品出餐。客人耐心充足，先熟悉节奏。"
+  },
+  {
+    id: 2, name: "第二夜 · 渐入佳境", duration: 60, target: 13,
+    patience: 11.5, patienceRamp: 0.18, spawnStart: 2.9, spawnEnd: 2.2,
+    pool: ["linzhou", "xiaoman", "ache", "susu"], newCustomer: "susu",
+    tip: "苏苏来了！客人变多、耐心变短，连击别断。"
+  },
+  {
+    id: 3, name: "第三夜 · 星光满巷", duration: 60, target: 16,
+    patience: 9.5, patienceRamp: 0.2, spawnStart: 2.4, spawnEnd: 1.8,
+    pool: ["linzhou", "xiaoman", "ache", "susu", "laochen"], newCustomer: "laochen",
+    tip: "末班车司机老陈也来了。稳住连击，让星光大爆发点亮整条巷子！"
+  }
+];
+
+const ENDLESS = {
+  id: 4, name: "深夜长班 · 无尽挑战", duration: 90, target: 0,
+  patience: 9.5, patienceRamp: 0.2, spawnStart: 2.2, spawnEnd: 1.3,
+  pool: ["linzhou", "xiaoman", "ache", "susu", "laochen"],
+  waveLen: 20, waveStep: 0.1, waveMax: 1.8,
+  tip: "没有目标，只有越来越深的夜。每 20 秒，客人们更快一分。冲击最高分！"
+};
+
+// ---------- 数值常量 ----------
+const RULES = {
+  baseScore: 100,          // 单次出餐基础分
+  comboStep: 15,           // 每连击 +15
+  comboBonusCap: 150,      // 连击加分上限（总基础分封顶 250）
+  perfectBonus: 25,        // 完美出餐（耐心 ≥ 60%）奖励
+  perfectThreshold: 0.6,   // 完美判定阈值
+  feverPerServe: 20,       // 每次正确出餐注入星光瓶（5 次装满）
+  feverDuration: 8,        // 星光大爆发持续时间（秒）
+  feverMultiplier: 2,      // 爆发期间得分倍率
+  feverPatienceDecay: 0.5, // 爆发期间耐心消耗减半（救济窗口）
+  wrongServePatienceLoss: 1.2, // 拿错餐品扣该顾客耐心（秒）
+  milestoneEvery: 5        // 每 5 连击庆祝一次
+};
+
+// ---------- 存档 ----------
+const SAVE_KEY = "starlight_store_save_v2";
+const DEFAULT_SAVE = {
+  v: 2,
+  cleared: [false, false, false],
+  nightBest: [0, 0, 0],
+  endlessBest: 0,
+  totalServed: 0,
+  maxComboEver: 0,
+  muted: false
+};
+
+function cloneDefaultSave() { return JSON.parse(JSON.stringify(DEFAULT_SAVE)); }
+
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return cloneDefaultSave();
+    const data = JSON.parse(raw);
+    const merged = cloneDefaultSave();
+    if (data && typeof data === "object") {
+      if (Array.isArray(data.cleared)) merged.cleared = NIGHTS.map((_, i) => !!data.cleared[i]);
+      if (Array.isArray(data.nightBest)) merged.nightBest = NIGHTS.map((_, i) => Number(data.nightBest[i]) || 0);
+      merged.endlessBest = Number(data.endlessBest) || 0;
+      merged.totalServed = Number(data.totalServed) || 0;
+      merged.maxComboEver = Number(data.maxComboEver) || 0;
+      merged.muted = !!data.muted;
+    }
+    return merged;
+  } catch (e) {
+    return cloneDefaultSave();
+  }
+}
+
+let save = loadSave();
+
+function persistSave() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* 隐私模式等场景静默降级 */ }
+}
+
+// ---------- 音频（Web Audio 合成，无外部音频文件） ----------
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+let masterGain = null;
+
+function ensureAudio() {
+  if (save.muted || !AudioCtx) return null;
+  if (!audioCtx) {
+    try {
+      audioCtx = new AudioCtx();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.5;
+      masterGain.connect(audioCtx.destination);
+    } catch (e) { return null; }
+  }
+  if (audioCtx.state === "suspended") { audioCtx.resume().catch(() => {}); }
+  return audioCtx;
+}
+
+function tone(freq, opts) {
+  const o = opts || {};
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const t0 = ctx.currentTime + (o.delay || 0);
+    const dur = o.dur || 0.12;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = o.type || "sine";
+    osc.frequency.setValueAtTime(Math.max(30, freq), t0);
+    if (o.glide) osc.frequency.exponentialRampToValueAtTime(Math.max(30, o.glide), t0 + dur);
+    const vol = o.vol || 0.12;
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(gain);
+    gain.connect(masterGain);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.06);
+  } catch (e) { /* 音频失败不影响游戏 */ }
+}
+
+const PENTATONIC = [0, 2, 4, 7, 9]; // 五声音阶，连击越高音越高
+
+const SFX = {
+  click() { tone(700, { type: "triangle", dur: 0.05, vol: 0.05 }); },
+  serve(combo) {
+    const i = Math.max(0, combo - 1);
+    const oct = Math.min(Math.floor(i / PENTATONIC.length), 2);
+    const semi = PENTATONIC[i % PENTATONIC.length] + 12 * oct;
+    const f = 523.25 * Math.pow(2, semi / 12);
+    tone(f, { type: "sine", dur: 0.13, vol: 0.14 });
+    tone(f * 2, { type: "triangle", dur: 0.09, vol: 0.05, delay: 0.02 });
+  },
+  perfect() { tone(1567.98, { type: "triangle", dur: 0.18, vol: 0.07, delay: 0.05 }); },
+  error() { tone(170, { type: "sawtooth", dur: 0.2, vol: 0.09, glide: 110 }); },
+  timeout() { tone(329.63, { dur: 0.15, vol: 0.07 }); tone(246.94, { dur: 0.24, vol: 0.07, delay: 0.13 }); },
+  milestone() { tone(1046.5, { type: "triangle", dur: 0.12, vol: 0.1 }); tone(1318.51, { type: "triangle", dur: 0.14, vol: 0.1, delay: 0.09 }); },
+  feverStart() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, { type: "triangle", dur: 0.14, vol: 0.12, delay: i * 0.07 }));
+    tone(2093, { dur: 0.4, vol: 0.05, delay: 0.3 });
+  },
+  feverEnd() { tone(783.99, { dur: 0.14, vol: 0.08 }); tone(523.25, { dur: 0.2, vol: 0.08, delay: 0.12 }); },
+  nightClear() {
+    [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((f, i) => tone(f, { type: "triangle", dur: 0.16, vol: 0.11, delay: i * 0.09 }));
+  },
+  nightFail() { [392, 311.13, 261.63].forEach((f, i) => tone(f, { dur: 0.24, vol: 0.08, delay: i * 0.17 })); }
+};
+
+// ---------- 团子 SVG（识别锚点见设定表：橘猫虎斑/白肚白爪/深蓝围裙/金星徽章/琥珀圆眼） ----------
+function tuanziSVG() {
+  return `<svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M110,102 Q136,94 130,64 Q127,52 114,52" fill="none" stroke="#F5A85C" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="114" cy="52" r="5.5" fill="#E0813C"/>
+    <ellipse cx="70" cy="86" rx="46" ry="42" fill="#F5A85C"/>
+    <path d="M36,56 L44,26 L62,46 Z" fill="#F5A85C"/>
+    <path d="M42,50 L46,34 L55,44 Z" fill="#F7C9CE"/>
+    <path d="M104,56 L96,26 L78,46 Z" fill="#F5A85C"/>
+    <path d="M98,50 L94,34 L85,44 Z" fill="#F7C9CE"/>
+    <path d="M56,42 Q60,32 64,42" stroke="#E0813C" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M68,38 Q72,28 76,38" stroke="#E0813C" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M80,42 Q84,32 88,42" stroke="#E0813C" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="70" cy="104" rx="31" ry="21" fill="#FFF4E3"/>
+    <ellipse cx="44" cy="90" rx="5" ry="3" fill="#F7C9CE" opacity="0.8"/>
+    <ellipse cx="96" cy="90" rx="5" ry="3" fill="#F7C9CE" opacity="0.8"/>
+    <g class="eyes eyes-sleepy">
+      <circle cx="54" cy="76" r="7" fill="#E8A33D"/>
+      <circle cx="54" cy="77" r="3.4" fill="#33241a"/>
+      <rect x="46" y="66" width="16" height="8" rx="4" fill="#F5A85C"/>
+      <circle cx="86" cy="76" r="7" fill="#E8A33D"/>
+      <circle cx="86" cy="77" r="3.4" fill="#33241a"/>
+      <rect x="78" y="66" width="16" height="8" rx="4" fill="#F5A85C"/>
+    </g>
+    <g class="eyes eyes-wide">
+      <circle cx="54" cy="76" r="8.6" fill="#E8A33D"/>
+      <circle cx="54" cy="76.5" r="4.6" fill="#33241a"/>
+      <circle cx="56.5" cy="73.5" r="1.7" fill="#fff"/>
+      <circle cx="86" cy="76" r="8.6" fill="#E8A33D"/>
+      <circle cx="86" cy="76.5" r="4.6" fill="#33241a"/>
+      <circle cx="88.5" cy="73.5" r="1.7" fill="#fff"/>
+    </g>
+    <path d="M65,86 h10 l-5,6.5 z" fill="#F2B8C6"/>
+    <path class="mouth mouth-idle" d="M63,96 q3.5,3.5 7,0 q3.5,3.5 7,0" stroke="#8a5a2b" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <g class="mouth mouth-happy">
+      <ellipse cx="70" cy="97" rx="5.5" ry="4.5" fill="#8a5a2b"/>
+      <ellipse cx="70" cy="99" rx="3" ry="2" fill="#f28b9a"/>
+    </g>
+    <g stroke="rgba(255,255,255,0.8)" stroke-width="1.4" stroke-linecap="round">
+      <path d="M34,84 L16,80"/><path d="M34,90 L15,90"/><path d="M34,96 L16,100"/>
+      <path d="M106,84 L124,80"/><path d="M106,90 L125,90"/><path d="M106,96 L124,100"/>
+    </g>
+    <ellipse cx="56" cy="122" rx="9" ry="6" fill="#FFF4E3"/>
+    <ellipse cx="84" cy="122" rx="9" ry="6" fill="#FFF4E3"/>
+    <path d="M40,100 Q70,92 100,100 L96,126 Q70,134 44,126 Z" fill="#2B4C7E" stroke="#FFF4E3" stroke-width="2.5"/>
+    <path d="M48,99 L54,86" stroke="#2B4C7E" stroke-width="5" stroke-linecap="round"/>
+    <path d="M92,99 L86,86" stroke="#2B4C7E" stroke-width="5" stroke-linecap="round"/>
+    <rect x="60" y="108" width="20" height="13" rx="3" fill="none" stroke="rgba(255,244,227,0.85)" stroke-width="1.6"/>
+    <g class="badge-star" transform="translate(52,103) rotate(-10)">
+      <path d="M0,-6.2 L1.6,-2.2 L5.9,-1.9 L2.6,0.9 L3.6,5 L0,2.7 L-3.6,5 L-2.6,0.9 L-5.9,-1.9 L-1.6,-2.2 Z" fill="#FFD166" stroke="#c99a2e" stroke-width="1"/>
+    </g>
+  </svg>`;
+}
+
+// ---------- DOM ----------
+const el = {
+  shell: document.getElementById("shell"),
+  shaker: document.getElementById("shaker"),
+  stage: document.getElementById("stage"),
+  fx: document.getElementById("fx"),
+  score: document.getElementById("score"),
+  combo: document.getElementById("combo"),
+  comboPill: document.getElementById("comboPill"),
+  served: document.getElementById("served"),
+  timer: document.getElementById("timer"),
+  nightLabel: document.getElementById("nightLabel"),
+  feverFill: document.getElementById("feverFill"),
+  feverLabel: document.getElementById("feverLabel"),
+  feverHint: document.getElementById("feverHint"),
+  tuanziWrap: document.getElementById("tuanziWrap"),
+  tuanziSay: document.getElementById("tuanziSay"),
+  hintStrip: document.getElementById("hintStrip"),
+  slotEls: Array.from(document.querySelectorAll(".slot")),
+  muteBtn: document.getElementById("muteBtn"),
+  pauseBtn: document.getElementById("pauseBtn"),
+  menuOverlay: document.getElementById("menuOverlay"),
+  nightList: document.getElementById("nightList"),
+  menuRecords: document.getElementById("menuRecords"),
+  menuTuanzi: document.getElementById("menuTuanzi"),
+  cardOverlay: document.getElementById("cardOverlay"),
+  cardTitle: document.getElementById("cardTitle"),
+  cardGoal: document.getElementById("cardGoal"),
+  cardTip: document.getElementById("cardTip"),
+  cardCustomer: document.getElementById("cardCustomer"),
+  ccAvatar: document.getElementById("ccAvatar"),
+  ccName: document.getElementById("ccName"),
+  ccLine: document.getElementById("ccLine"),
+  cardStart: document.getElementById("cardStart"),
+  pauseOverlay: document.getElementById("pauseOverlay"),
+  resumeBtn: document.getElementById("resumeBtn"),
+  pauseRetryBtn: document.getElementById("pauseRetryBtn"),
+  pauseMenuBtn: document.getElementById("pauseMenuBtn"),
+  endOverlay: document.getElementById("endOverlay"),
+  endTitle: document.getElementById("endTitle"),
+  endComment: document.getElementById("endComment"),
+  finalScore: document.getElementById("finalScore"),
+  finalServed: document.getElementById("finalServed"),
+  finalCombo: document.getElementById("finalCombo"),
+  finalPerfect: document.getElementById("finalPerfect"),
+  growthLine: document.getElementById("growthLine"),
+  milkNote: document.getElementById("milkNote"),
+  btnNext: document.getElementById("btnNext"),
+  btnRetry: document.getElementById("btnRetry"),
+  btnMenu: document.getElementById("btnMenu")
+};
+
+const fctx = el.fx.getContext("2d");
+let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+el.tuanziWrap.innerHTML = tuanziSVG();
+el.menuTuanzi.innerHTML = tuanziSVG();
+
+// 背景星星
+(function makeBgStars() {
+  for (let i = 0; i < 18; i++) {
+    const s = document.createElement("div");
+    s.className = "bg-star";
+    const size = 1.5 + Math.random() * 2.2;
+    s.style.width = size + "px";
+    s.style.height = size + "px";
+    s.style.left = (Math.random() * 100) + "%";
+    s.style.top = (Math.random() * 100) + "%";
+    s.style.setProperty("--tw", (2.2 + Math.random() * 3.5).toFixed(2) + "s");
+    s.style.setProperty("--td", (Math.random() * 3).toFixed(2) + "s");
+    el.shell.appendChild(s);
+  }
+})();
+
+// ---------- 游戏状态 ----------
+function freshState() {
+  return {
+    mode: "menu",        // menu | night | endless
+    nightIdx: 0,         // 0..2 对应 NIGHTS；endless 时为 3
+    cfg: null,
+    running: false,
+    paused: false,
+    over: false,
+    time: 0,
+    timeLeft: 0,
+    duration: 0,
+    served: 0,
+    target: 0,
+    score: 0,
+    combo: 0,
+    maxCombo: 0,
+    perfect: 0,
+    fever: 0,
+    feverActive: false,
+    feverTimer: 0,
+    slots: [null, null, null],
+    selected: -1,
+    spawnT: 0,
+    wave: 0,
+    particles: [],
+    shake: 0,
+    idleT: 0,
+    lastIdleLine: -1,
+    hintT: 0,
+    lastTimerShown: -1
+  };
+}
+
+let G = freshState();
+
+function randomFrom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+// ---------- 粒子系统 ----------
+function resizeFX() {
+  const r = el.stage.getBoundingClientRect();
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  el.fx.width = Math.max(1, Math.round(r.width * dpr));
+  el.fx.height = Math.max(1, Math.round(r.height * dpr));
+  el.fx.style.width = r.width + "px";
+  el.fx.style.height = r.height + "px";
+}
+
+function stagePos(targetEl) {
+  const r = targetEl.getBoundingClientRect();
+  const s = el.stage.getBoundingClientRect();
+  return { x: r.left - s.left + r.width / 2, y: r.top - s.top + r.height / 2 };
+}
+
+function addParticles(list) {
+  for (const p of list) G.particles.push(p);
+  if (G.particles.length > 240) G.particles.splice(0, G.particles.length - 240);
+}
+
+function burst(x, y, opts) {
+  const o = opts || {};
+  const n = o.n || 14;
+  const colors = o.colors || ["#FFD166", "#FFE9A8", "#ff9f43"];
+  const speed = o.speed || 150;
+  const life = o.life || 0.7;
+  const list = [];
+  for (let i = 0; i < n; i++) {
+    const ang = (o.dir !== undefined ? o.dir : -Math.PI / 2) + (Math.random() - 0.5) * (o.spread !== undefined ? o.spread : Math.PI * 2);
+    const v = speed * (0.4 + Math.random() * 0.8);
+    list.push({
+      x: x + (Math.random() - 0.5) * 10,
+      y: y + (Math.random() - 0.5) * 10,
+      vx: Math.cos(ang) * v,
+      vy: Math.sin(ang) * v,
+      life: life * (0.6 + Math.random() * 0.7),
+      maxLife: life,
+      size: (o.size || 5) * (0.6 + Math.random() * 0.8),
+      color: randomFrom(colors),
+      rot: Math.random() * Math.PI,
+      vr: (Math.random() - 0.5) * 6,
+      gravity: o.gravity !== undefined ? o.gravity : 220,
+      shape: o.shape || "sparkle"
+    });
+  }
+  addParticles(list);
+}
+
+function starRain(n) {
+  const r = el.stage.getBoundingClientRect();
+  const list = [];
+  for (let i = 0; i < n; i++) {
+    list.push({
+      x: Math.random() * r.width,
+      y: -10 - Math.random() * 40,
+      vx: (Math.random() - 0.5) * 30,
+      vy: 60 + Math.random() * 90,
+      life: 1.6 + Math.random(),
+      maxLife: 2.2,
+      size: 3.5 + Math.random() * 3.5,
+      color: randomFrom(["#FFD166", "#FFE9A8", "#fff", "#4ecdc4"]),
+      rot: Math.random() * Math.PI,
+      vr: (Math.random() - 0.5) * 4,
+      gravity: 26,
+      shape: "sparkle"
+    });
+  }
+  addParticles(list);
+}
+
+function updateParticles(dt) {
+  const arr = G.particles;
+  for (let i = arr.length - 1; i >= 0; i--) {
+    const p = arr[i];
+    p.life -= dt;
+    if (p.life <= 0) { arr.splice(i, 1); continue; }
+    p.vy += p.gravity * dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.rot += p.vr * dt;
+  }
+}
+
+function drawParticles() {
+  const w = el.fx.width / dpr;
+  const h = el.fx.height / dpr;
+  fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  fctx.clearRect(0, 0, w, h);
+  for (const p of G.particles) {
+    const a = clamp(p.life / p.maxLife, 0, 1);
+    fctx.globalAlpha = a;
+    fctx.fillStyle = p.color;
+    fctx.save();
+    fctx.translate(p.x, p.y);
+    fctx.rotate(p.rot);
+    const s = p.size * (0.55 + 0.45 * a);
+    if (p.shape === "dot") {
+      fctx.beginPath();
+      fctx.arc(0, 0, s * 0.6, 0, Math.PI * 2);
+      fctx.fill();
+    } else {
+      fctx.beginPath();
+      fctx.moveTo(0, -s);
+      fctx.quadraticCurveTo(0.18 * s, -0.18 * s, s, 0);
+      fctx.quadraticCurveTo(0.18 * s, 0.18 * s, 0, s);
+      fctx.quadraticCurveTo(-0.18 * s, 0.18 * s, -s, 0);
+      fctx.quadraticCurveTo(-0.18 * s, -0.18 * s, 0, -s);
+      fctx.fill();
+    }
+    fctx.restore();
+  }
+  fctx.globalAlpha = 1;
+}
+
+// ---------- 屏幕震动 ----------
+function addShake(mag) { G.shake = Math.min(13, G.shake + mag); }
+
+function applyShake(dt) {
+  if (G.shake > 0.15) {
+    const m = G.shake;
+    el.shaker.style.transform = `translate(${((Math.random() - 0.5) * 2 * m).toFixed(1)}px, ${((Math.random() - 0.5) * 2 * m).toFixed(1)}px)`;
+    G.shake *= Math.exp(-6.5 * dt);
+  } else if (G.shake !== 0) {
+    G.shake = 0;
+    el.shaker.style.transform = "";
+  }
+}
+
+// ---------- 浮动提示 ----------
+function showFloatTip(text, color, pos) {
+  const tip = document.createElement("div");
+  tip.className = "float-tip";
+  tip.textContent = text;
+  tip.style.color = color || "#FFD166";
+  const r = el.stage.getBoundingClientRect();
+  let x, y;
+  if (pos) { x = pos.x; y = pos.y; }
+  else { x = r.width * (0.35 + Math.random() * 0.3); y = r.height * 0.4; }
+  tip.style.left = x + "px";
+  tip.style.top = y + "px";
+  el.stage.appendChild(tip);
+  setTimeout(() => tip.remove(), 980);
+}
+
+function clearFloatTips() {
+  el.stage.querySelectorAll(".float-tip").forEach((t) => t.remove());
+}
+
+// ---------- 团子表情与台词 ----------
+let tuanziAnimTimer = null;
+let tuanziHappyTimer = null;
+
+function setTuanziSay(text) { el.tuanziSay.textContent = text; }
+
+function tuanziReact(kind) {
+  const w = el.tuanziWrap;
+  w.classList.remove("bounce", "err");
+  void w.offsetWidth;
+  if (kind === "bounce") w.classList.add("bounce");
+  if (kind === "err") w.classList.add("err");
+  clearTimeout(tuanziAnimTimer);
+  tuanziAnimTimer = setTimeout(() => w.classList.remove("bounce", "err"), 420);
+}
+
+function tuanziHappy() {
+  el.tuanziWrap.classList.add("happy");
+  clearTimeout(tuanziHappyTimer);
+  tuanziHappyTimer = setTimeout(() => el.tuanziWrap.classList.remove("happy"), 750);
+}
+
+// ---------- 顾客槽位渲染 ----------
+function slotEmptyHTML() {
+  return `<div class="empty-hint">等待夜归人……<br/>（凌晨的巷子很安静）</div>`;
+}
+
+function renderSlot(i) {
+  const slotEl = el.slotEls[i];
+  const c = G.slots[i];
+  slotEl.classList.toggle("occupied", !!c);
+  slotEl.classList.toggle("targeted", !!c && c.state === "normal" && G.selected === i);
+  slotEl.classList.toggle("leaving", !!c && c.state === "leaving");
+
+  if (!c) {
+    slotEl.innerHTML = slotEmptyHTML();
+    c_ui_clear(i);
+    return;
+  }
+
+  const item = ITEMS[c.want];
+  let bubbleHTML;
+  if (c.state === "served") {
+    bubbleHTML = `<div class="bubble react">💛 ${c.exitText}</div>`;
+  } else if (c.state === "leaving") {
+    bubbleHTML = `<div class="bubble react">💨 ${c.exitText}</div>`;
+  } else {
+    bubbleHTML = `<div class="bubble">${item.icon} ${item.name}</div>`;
+  }
+
+  const pct = clamp(c.patience / c.maxPatience, 0, 1) * 100;
+  const barColor = pct > 50 ? "#4ecdc4" : pct > 25 ? "#FFD166" : "#ff6b8b";
+  const ringColor = pct > 50 ? "#4ecdc4" : pct > 25 ? "#FFD166" : "#ff6b8b";
+
+  slotEl.innerHTML = `
+    ${bubbleHTML}
+    <div class="avatar-ring" style="border-color:${ringColor}">${c.profile.avatar}</div>
+    <div class="customer-name">${c.profile.name}</div>
+    <div class="customer-role">${c.profile.role}</div>
+    <div class="demand">「${c.demandText}」</div>
+    <div class="patience-track"><div class="patience-fill" style="width:${pct}%;background:${barColor}"></div></div>
+  `;
+  c._fill = slotEl.querySelector(".patience-fill");
+  c._ring = slotEl.querySelector(".avatar-ring");
+}
+
+function c_ui_clear(i) { G.slots[i] && (G.slots[i]._fill = null); }
+
+function renderSlots() {
+  for (let i = 0; i < 3; i++) renderSlot(i);
+}
+
+function updateSlotBars() {
+  for (let i = 0; i < 3; i++) {
+    const c = G.slots[i];
+    if (!c || c.state !== "normal" || !c._fill) continue;
+    const pct = clamp(c.patience / c.maxPatience, 0, 1) * 100;
+    c._fill.style.width = pct + "%";
+    c._fill.style.background = pct > 50 ? "#4ecdc4" : pct > 25 ? "#FFD166" : "#ff6b8b";
+    if (c._ring) c._ring.style.borderColor = pct > 50 ? "#4ecdc4" : pct > 25 ? "#FFD166" : "#ff6b8b";
+  }
+}
+
+// ---------- HUD ----------
+function updateHUD() {
+  el.score.textContent = G.score;
+  el.combo.textContent = G.combo;
+  const shown = Math.max(0, Math.ceil(G.timeLeft));
+  if (shown !== G.lastTimerShown) {
+    G.lastTimerShown = shown;
+    el.timer.textContent = shown;
+  }
+  el.served.textContent = G.mode === "endless" ? String(G.served) : `${G.served}/${G.target}`;
+  el.feverFill.style.width = G.fever + "%";
+}
+
+function popComboPill() {
+  el.comboPill.classList.remove("pop");
+  void el.comboPill.offsetWidth;
+  el.comboPill.classList.add("pop");
+}
+
+// ---------- 生成顾客 ----------
+function spawnCustomer() {
+  if (!G.running || G.over) return;
+  const empty = [];
+  for (let i = 0; i < 3; i++) if (!G.slots[i]) empty.push(i);
+  if (empty.length === 0) { G.spawnT = 0.45; return; }
+
+  const idx = randomFrom(empty);
+  const key = pickProfileKey();
+  const profile = CUSTOMERS[key];
+  const want = profile.forcedItem || randomFrom(ITEM_KEYS);
+
+  const progress = G.duration > 0 ? clamp(G.time / G.duration, 0, 1) : 0;
+  let maxPatience = G.cfg.patience * (1 - G.cfg.patienceRamp * progress);
+  if (G.mode === "endless") {
+    maxPatience *= 1 / waveMul();
+  }
+  maxPatience = Math.max(5, maxPatience);
+
+  G.slots[idx] = {
+    key,
+    profile,
+    want,
+    patience: maxPatience,
+    maxPatience,
+    state: "normal",
+    exitT: 0,
+    exitText: "",
+    demandText: randomFrom(profile.orders[want] || profile.arrival),
+    _fill: null,
+    _ring: null
+  };
+
+  if (G.selected === -1 || !G.slots[G.selected] || G.slots[G.selected].state !== "normal") {
+    G.selected = idx;
+  }
+  renderSlot(idx);
+}
+
+function selectNextOccupied() {
+  for (let i = 0; i < 3; i++) {
+    if (G.slots[i] && G.slots[i].state === "normal") { G.selected = i; return; }
+  }
+  G.selected = -1;
+}
+
+// 顾客多样性：优先挑场上没出现过的角色（保留少量重复，体现「回头客」）
+function pickProfileKey() {
+  const onField = {};
+  for (const c of G.slots) if (c) onField[c.key] = true;
+  const candidates = G.cfg.pool.filter((k) => !onField[k]);
+  if (candidates.length > 0 && Math.random() < 0.75) return randomFrom(candidates);
+  return randomFrom(G.cfg.pool);
+}
+
+// 无尽模式随波次提升的节奏倍率
+function waveMul() {
+  if (G.mode !== "endless" || !G.cfg) return 1;
+  return Math.min(G.cfg.waveMax, 1 + G.wave * G.cfg.waveStep);
+}
+
+// ---------- 星光大爆发 ----------
+function startFever() {
+  G.feverActive = true;
+  G.feverTimer = RULES.feverDuration;
+  el.shell.classList.add("fever");
+  el.feverLabel.textContent = "🌟 星光大爆发 ×2";
+  el.feverHint.textContent = "得分翻倍，客人更耐心";
+  el.tuanziWrap.classList.add("fever");
+  addShake(9);
+  SFX.feverStart();
+  const pos = stagePos(el.tuanziWrap);
+  burst(pos.x, pos.y, { n: 26, colors: ["#FFD166", "#FFE9A8", "#ff9f43", "#fff"], speed: 240, life: 0.9, size: 6.5, gravity: 120 });
+  starRain(30);
+  setTuanziSay(randomFrom(TUANZI.fever));
+}
+
+function endFever() {
+  G.feverActive = false;
+  G.fever = 0;
+  G.feverTimer = 0;
+  el.shell.classList.remove("fever");
+  el.feverLabel.textContent = "叹气星光瓶";
+  el.feverHint.textContent = "正确出餐 +20%";
+  el.tuanziWrap.classList.remove("fever");
+  SFX.feverEnd();
+}
+
+// ---------- 出餐 ----------
+function nudgeButton(itemKey) {
+  const btn = document.querySelector(`.serve-btn[data-item="${itemKey}"]`);
+  if (!btn) return;
+  btn.classList.remove("nudge");
+  void btn.offsetWidth;
+  btn.classList.add("nudge");
+  setTimeout(() => btn.classList.remove("nudge"), 320);
+}
+
+function serveItem(itemKey) {
+  if (!G.running || G.paused || G.over) return;
+  ensureAudio();
+
+  let idx = G.selected;
+  if (!(G.slots[idx] && G.slots[idx].state === "normal")) {
+    idx = G.slots.findIndex((c) => c && c.state === "normal" && c.want === itemKey);
+  }
+  if (idx === -1 || !(G.slots[idx] && G.slots[idx].state === "normal")) {
+    idx = G.slots.findIndex((c) => c && c.state === "normal");
+  }
+  if (idx === -1) { nudgeButton(itemKey); return; }
+
+  const c = G.slots[idx];
+  const pos = stagePos(el.slotEls[idx]);
+
+  if (c.want === itemKey) {
+    // ----- 正确出餐 -----
+    G.combo += 1;
+    G.maxCombo = Math.max(G.maxCombo, G.combo);
+    G.served += 1;
+    G.idleT = 0;
+
+    const isPerfect = (c.patience / c.maxPatience) >= RULES.perfectThreshold;
+    let pts = RULES.baseScore + Math.min(G.combo * RULES.comboStep, RULES.comboBonusCap);
+    if (isPerfect) { pts += RULES.perfectBonus; G.perfect += 1; }
+    if (G.feverActive) pts *= RULES.feverMultiplier;
+    G.score += pts;
+
+    if (!G.feverActive) {
+      G.fever = Math.min(100, G.fever + RULES.feverPerServe);
+      if (G.fever >= 100) startFever();
+    }
+
+    // 顾客满意离场（短暂展示感谢台词）
+    c.state = "served";
+    c.exitT = 1.05;
+    c.exitText = randomFrom(c.profile.thanks);
+
+    const colors = G.feverActive
+      ? ["#FFD166", "#ff6b8b", "#fff", "#4ecdc4"]
+      : ["#FFD166", "#FFE9A8", "#4ecdc4", "#ff9f43"];
+    burst(pos.x, pos.y, { n: isPerfect ? 20 : 13, colors, speed: 170, life: 0.75, size: 5.5 });
+    showFloatTip(`+${pts} ✨`, G.feverActive ? "#ff6b8b" : "#FFD166", { x: pos.x, y: pos.y - 30 });
+    if (isPerfect) {
+      showFloatTip("完美出餐 +25", "#4ecdc4", { x: pos.x, y: pos.y - 58 });
+      SFX.perfect();
+    }
+
+    el.slotEls[idx].classList.add("pop");
+    setTimeout(() => el.slotEls[idx] && el.slotEls[idx].classList.remove("pop"), 440);
+
+    SFX.serve(G.combo);
+    tuanziReact("bounce");
+    tuanziHappy();
+    if (!G.feverActive) setTuanziSay(randomFrom(TUANZI.ok));
+    popComboPill();
+
+    if (G.combo % RULES.milestoneEvery === 0) {
+      showFloatTip(`连击 ×${G.combo}！`, "#ff9f43", { x: pos.x, y: pos.y - 84 });
+      burst(pos.x, pos.y, { n: 16, colors: ["#ff9f43", "#FFD166"], speed: 210, life: 0.8, size: 6 });
+      SFX.milestone();
+      addShake(3);
+    }
+
+    hideHint();
+  } else {
+    // ----- 拿错餐品 -----
+    G.combo = 0;
+    c.patience = Math.max(0.8, c.patience - RULES.wrongServePatienceLoss);
+    addShake(4);
+    SFX.error();
+    showFloatTip("拿错啦！", "#ff6b8b", { x: pos.x, y: pos.y - 30 });
+    tuanziReact("err");
+    setTuanziSay(randomFrom(TUANZI.err));
+  }
+
+  updateHUD();
+  renderSlots();
+}
+
+// ---------- 顾客离开 ----------
+function customerLeave(i) {
+  const c = G.slots[i];
+  if (!c) return;
+  c.state = "leaving";
+  c.exitT = 0.9;
+  c.exitText = randomFrom(c.profile.timeout);
+  G.combo = 0;
+  addShake(3);
+  SFX.timeout();
+  const pos = stagePos(el.slotEls[i]);
+  burst(pos.x, pos.y, { n: 10, colors: ["#b6c0e0", "#8a93b8"], speed: 90, life: 0.6, size: 4, gravity: 60, shape: "dot" });
+  tuanziReact("err");
+  setTuanziSay(randomFrom(TUANZI.timeout));
+  renderSlot(i);
+  updateHUD();
+}
+
+// ---------- 主循环 ----------
+function update(dt) {
+  G.time += dt;
+  G.timeLeft -= dt;
+
+  if (G.timeLeft <= 0) {
+    G.timeLeft = 0;
+    updateHUD();
+    endNight();
+    return;
+  }
+
+  // 无尽模式波次
+  if (G.mode === "endless") {
+    const w = Math.floor(G.time / G.cfg.waveLen);
+    if (w > G.wave) {
+      G.wave = w;
+      const r = el.stage.getBoundingClientRect();
+      showFloatTip("夜更深了……客人们快了！ ", "#FFE9A8", { x: r.width / 2, y: r.height * 0.3 });
+      setTuanziSay(randomFrom(TUANZI.wave));
+      SFX.milestone();
+    }
+  }
+
+  // 生成顾客
+  G.spawnT -= dt;
+  if (G.spawnT <= 0) {
+    spawnCustomer();
+    const progress = clamp(G.time / G.duration, 0, 1);
+    let interval = lerp(G.cfg.spawnStart, G.cfg.spawnEnd, progress);
+    if (G.mode === "endless") interval /= waveMul();
+    G.spawnT = interval * (0.85 + Math.random() * 0.3);
+  }
+
+  // 耐心消耗与槽位状态
+  const decayMul = G.feverActive ? RULES.feverPatienceDecay : 1;
+  for (let i = 0; i < 3; i++) {
+    const c = G.slots[i];
+    if (!c) continue;
+    if (c.state === "normal") {
+      c.patience -= dt * decayMul;
+      if (c.patience <= 0) { customerLeave(i); continue; }
+    } else {
+      c.exitT -= dt;
+      if (c.exitT <= 0) {
+        G.slots[i] = null;
+        renderSlot(i);
+        if (G.selected === i) selectNextOccupied();
+      }
+    }
+  }
+
+  // 星光大爆发计时
+  if (G.feverActive) {
+    G.feverTimer -= dt;
+    G.fever = Math.max(0, (G.feverTimer / RULES.feverDuration) * 100);
+    if (G.feverTimer <= 0) endFever();
+  }
+
+  // 团子待机台词轮换
+  G.idleT += dt;
+  if (G.idleT > 9) {
+    G.idleT = 0;
+    let pick = Math.floor(Math.random() * TUANZI.idle.length);
+    if (pick === G.lastIdleLine) pick = (pick + 1) % TUANZI.idle.length;
+    G.lastIdleLine = pick;
+    setTuanziSay(TUANZI.idle[pick]);
+  }
+
+  // 新手提示超时
+  if (G.hintT > 0) {
+    G.hintT -= dt;
+    if (G.hintT <= 0) hideHint();
+  }
+
+  updateSlotBars();
+  updateHUD();
+}
+
+let lastTs = 0;
+function frame(ts) {
+  requestAnimationFrame(frame);
+  if (!lastTs) { lastTs = ts; return; }
+  let dt = (ts - lastTs) / 1000;
+  lastTs = ts;
+  dt = clamp(dt, 0, 0.05); // 切换标签页/卡顿后防止时间跳跃
+  if (G.running && !G.paused && !G.over) update(dt);
+  if (!G.paused) updateParticles(dt);
+  applyShake(dt);
+  drawParticles();
+}
+requestAnimationFrame(frame);
+
+// ---------- 提示条 ----------
+function showHint(text, seconds) {
+  el.hintStrip.textContent = text;
+  el.hintStrip.classList.remove("hidden");
+  G.hintT = seconds || 0;
+}
+function hideHint() {
+  el.hintStrip.classList.add("hidden");
+  G.hintT = 0;
+}
+
+// ---------- 夜班流程 ----------
+function showOverlay(name) {
+  el.shell.classList.toggle("menu-open", name === "menu");
+  el.menuOverlay.classList.toggle("hidden", name !== "menu");
+  el.cardOverlay.classList.toggle("hidden", name !== "card");
+  el.pauseOverlay.classList.toggle("hidden", name !== "pause");
+  el.endOverlay.classList.toggle("hidden", name !== "end");
+}
+
+function startNight(idx) {
+  const cfg = idx === 3 ? ENDLESS : NIGHTS[idx];
+  G = freshState();
+  G.cfg = cfg;
+  G.mode = idx === 3 ? "endless" : "night";
+  G.nightIdx = idx;
+  G.duration = cfg.duration;
+  G.timeLeft = cfg.duration;
+  G.target = cfg.target || 0;
+  G.running = true;
+  G.lastTimerShown = -1;
+
+  el.shell.classList.remove("fever");
+  el.tuanziWrap.classList.remove("fever", "happy", "bounce", "err");
+  el.feverLabel.textContent = "叹气星光瓶";
+  el.feverHint.textContent = "正确出餐 +20%";
+  el.nightLabel.textContent = idx === 3
+    ? "深夜长班 · 无尽挑战 · 冲击最高分"
+    : `${cfg.name} · 目标：治愈 ${cfg.target} 位夜归人`;
+  clearFloatTips();
+  G.particles = [];
+  resizeFX();
+  showOverlay(null);
+  setTuanziSay(idx === 3 ? "深夜长班，没有打烊时间……本猫陪你。" : "叮咚！星光便利店开始营业！");
+  showHint(cfg.tip, idx === 0 ? 10 : 5);
+  updateHUD();
+  renderSlots();
+  spawnCustomer();
+  setTimeout(() => { if (G.running && !G.over) spawnCustomer(); }, 900);
+}
+
+function rankForNight(success, score, maxCombo, servedRatio) {
+  if (!success) {
+    if (servedRatio >= 0.6) return { rank: "靠谱夜班伙伴 🌙", tier: "reliable" };
+    return { rank: "摸鱼实习生 🐾", tier: "intern" };
+  }
+  if (score >= 4200 && maxCombo >= 10) return { rank: "星光传奇橘猫 🌟", tier: "legend" };
+  return { rank: "金牌夜班店长 🏆", tier: "gold" };
+}
+
+function rankForEndless(score) {
+  if (score >= 9000) return { rank: "星光传奇橘猫 🌟", tier: "legend" };
+  if (score >= 5000) return { rank: "金牌夜班店长 🏆", tier: "gold" };
+  if (score >= 2500) return { rank: "靠谱夜班伙伴 🌙", tier: "reliable" };
+  return { rank: "摸鱼实习生 🐾", tier: "intern" };
+}
+
+const COMMENTS = {
+  legend: [
+    "辛苦啦，干杯！……本猫勉强承认：你是这条巷子里出现过的最靠谱的夜班搭子。",
+    "星光大爆发都没你亮。本猫的星星徽章，都为你擦得锃亮。"
+  ],
+  gold: [
+    "搞定收工，叹气已装瓶。今晚的巷子，因你而亮。",
+    "本猫只是……有一点认可你的表现。就一点点。"
+  ],
+  reliable: [
+    "没关系，店明天也开门。本猫等你（顺便摸鱼）。",
+    "手速练练，本猫的关东煮可不等人。"
+  ],
+  intern: [
+    "又加班？！！……好吧，本猫也加班。一起加油。",
+    "摸鱼界的耻辱（本猫严肃脸）。明天重来一班！"
+  ]
+};
+
+function endNight() {
+  if (G.over) return;
+  G.over = true;
+  G.running = false;
+  hideHint();
+
+  const isEndless = G.mode === "endless";
+  const success = isEndless ? true : G.served >= G.target;
+  const servedRatio = G.target > 0 ? G.served / G.target : 1;
+  const { rank, tier } = isEndless ? rankForEndless(G.score) : rankForNight(success, G.score, G.maxCombo, servedRatio);
+
+  // 成长记录入库
+  const prevBest = isEndless ? save.endlessBest : save.nightBest[G.nightIdx];
+  const isNewRecord = G.score > prevBest && G.score > 0;
+  save.totalServed += G.served;
+  save.maxComboEver = Math.max(save.maxComboEver, G.maxCombo);
+  if (isEndless) {
+    save.endlessBest = Math.max(save.endlessBest, G.score);
+  } else {
+    save.nightBest[G.nightIdx] = Math.max(save.nightBest[G.nightIdx], G.score);
+    if (success) save.cleared[G.nightIdx] = true;
+  }
+  persistSave();
+
+  // 结算界面
+  el.endTitle.textContent = isEndless
+    ? `🌙 深夜长班结束 · ${rank}`
+    : (success ? `🎉 ${G.cfg.name} · 营业成功 · ${rank}` : `🌙 ${G.cfg.name} · 未达标 · ${rank}`);
+  el.endComment.textContent = "团子：" + randomFrom(COMMENTS[tier]);
+  el.finalScore.textContent = G.score;
+  el.finalServed.textContent = isEndless ? `${G.served} 位` : `${G.served}/${G.target}`;
+  el.finalCombo.textContent = "×" + G.maxCombo;
+  el.finalPerfect.textContent = G.perfect;
+
+  const growth = [
+    isEndless
+      ? `长班最佳：${save.endlessBest}`
+      : `本夜最佳：${save.nightBest[G.nightIdx]}${isNewRecord ? " " : ""}${isNewRecord ? '<span class="new-record">✨ 新纪录！</span>' : ""}`,
+    `累计治愈：${save.totalServed} 位夜归人`,
+    `历史最高连击：×${save.maxComboEver}`
+  ];
+  el.growthLine.innerHTML = growth.join(" · ");
+  el.milkNote.classList.toggle("hidden", !(success && !isEndless));
+
+  const hasNext = !isEndless && success && G.nightIdx < NIGHTS.length - 1;
+  el.btnNext.classList.toggle("hidden", !hasNext);
+  el.btnRetry.textContent = isEndless ? "再来一班" : (success ? "再刷一次" : "再试一次");
+
+  showOverlay("end");
+  if (success) { SFX.nightClear(); starRain(40); } else { SFX.nightFail(); }
+}
+
+// ---------- 菜单 ----------
+function refreshMenu() {
+  el.nightList.innerHTML = "";
+  NIGHTS.forEach((n, i) => {
+    const unlocked = i === 0 || save.cleared[i - 1];
+    const btn = document.createElement("button");
+    btn.className = "night-btn" + (unlocked ? "" : " locked");
+    const best = save.nightBest[i] > 0 ? `最佳 ${save.nightBest[i]}` : (unlocked ? "尚未挑战" : "🔒 通过上一夜解锁");
+    btn.innerHTML = `<span>${save.cleared[i] ? "✅ " : ""}${n.name}</span><span class="nb-best">${best}</span>`;
+    btn.addEventListener("click", () => {
+      if (!unlocked) {
+        btn.classList.remove("nudge");
+        void btn.offsetWidth;
+        btn.classList.add("nudge");
+        SFX.error();
+        return;
+      }
+      SFX.click();
+      showNightCard(i);
+    });
+    el.nightList.appendChild(btn);
+  });
+
+  const endlessUnlocked = save.cleared.every(Boolean);
+  const ebtn = document.createElement("button");
+  ebtn.className = "night-btn" + (endlessUnlocked ? "" : " locked");
+  ebtn.innerHTML = `<span>${save.endlessBest > 0 ? "🌙 " : ""}${ENDLESS.name}</span><span class="nb-best">${endlessUnlocked ? (save.endlessBest > 0 ? `最佳 ${save.endlessBest}` : "尚未挑战") : "🔒 通过全部三夜解锁"}</span>`;
+  ebtn.addEventListener("click", () => {
+    if (!endlessUnlocked) {
+      ebtn.classList.remove("nudge");
+      void ebtn.offsetWidth;
+      ebtn.classList.add("nudge");
+      SFX.error();
+      return;
+    }
+    SFX.click();
+    showNightCard(3);
+  });
+  el.nightList.appendChild(ebtn);
+
+  el.menuRecords.textContent = `累计治愈 ${save.totalServed} 位夜归人 · 历史最高连击 ×${save.maxComboEver}` +
+    (save.endlessBest > 0 ? ` · 长班最佳 ${save.endlessBest}` : "");
+}
+
+function showMenu() {
+  G.running = false;
+  G.paused = false;
+  G.over = true;
+  G.particles = [];
+  clearFloatTips();
+  el.shell.classList.remove("fever");
+  el.tuanziWrap.classList.remove("fever");
+  refreshMenu();
+  showOverlay("menu");
+}
+
+function showNightCard(idx) {
+  const cfg = idx === 3 ? ENDLESS : NIGHTS[idx];
+  el.cardTitle.textContent = cfg.name;
+  el.cardGoal.textContent = idx === 3
+    ? `目标：冲击最高分（当前最佳 ${save.endlessBest}）。每 20 秒难度提升一档。`
+    : `目标：${cfg.duration} 秒内治愈 ${cfg.target} 位夜归人。`;
+  el.cardTip.textContent = cfg.tip;
+
+  const nc = cfg.newCustomer;
+  if (nc) {
+    const p = CUSTOMERS[nc];
+    el.cardCustomer.classList.remove("hidden");
+    el.ccAvatar.textContent = p.avatar;
+    el.ccName.textContent = `新面孔 · ${p.name}（${p.role}）`;
+    el.ccLine.textContent = "「" + randomFrom(p.arrival) + "」";
+  } else {
+    el.cardCustomer.classList.add("hidden");
+  }
+  el.cardStart.textContent = idx === 3 ? "开始长班" : "打卡上班";
+  el.cardStart.onclick = () => { SFX.click(); startNight(idx); };
+  showOverlay("card");
+}
+
+// ---------- 暂停 ----------
+function setPaused(p) {
+  if (!G.running || G.over) return;
+  G.paused = p;
+  if (p) {
+    showOverlay("pause");
+  } else {
+    showOverlay(null);
+    lastTs = 0; // 防止暂停期间的时间累积
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && G.running && !G.paused && !G.over) setPaused(true);
+});
+
+// ---------- 输入 ----------
+window.addEventListener("keydown", (e) => {
+  if (e.repeat) return;
+  const key = e.key;
+
+  if (key === "m" || key === "M") { toggleMute(); return; }
+
+  if (key === "p" || key === "P" || key === "Escape") {
+    if (G.running && !G.over) { SFX.click(); setPaused(!G.paused); }
+    return;
+  }
+
+  if (key === "Enter") {
+    if (!el.menuOverlay.classList.contains("hidden")) {
+      const i = NIGHTS.findIndex((_, idx) => !save.cleared[idx] && (idx === 0 || save.cleared[idx - 1]));
+      showNightCard(i === -1 ? 0 : i);
+    } else if (!el.cardOverlay.classList.contains("hidden")) {
+      el.cardStart.click();
+    } else if (!el.endOverlay.classList.contains("hidden")) {
+      (el.btnNext.classList.contains("hidden") ? el.btnRetry : el.btnNext).click();
+    } else if (!el.pauseOverlay.classList.contains("hidden")) {
+      setPaused(false);
+    }
+    return;
+  }
+
+  if (G.running && !G.paused && !G.over) {
+    if (key === "1") serveItem("coffee");
+    else if (key === "2") serveItem("oden");
+    else if (key === "3") serveItem("bun");
+  }
+});
+
+el.slotEls.forEach((slotEl, i) => {
+  slotEl.addEventListener("click", () => {
+    if (!G.running || G.paused || G.over) return;
+    if (G.slots[i] && G.slots[i].state === "normal") {
+      G.selected = i;
+      SFX.click();
+      renderSlots();
+    }
+  });
+});
+
+document.querySelectorAll(".serve-btn").forEach((btn) => {
+  btn.addEventListener("click", () => serveItem(btn.dataset.item));
+});
+
+el.pauseBtn.addEventListener("click", () => {
+  if (G.running && !G.over) { SFX.click(); setPaused(!G.paused); }
+});
+el.resumeBtn.addEventListener("click", () => { SFX.click(); setPaused(false); });
+el.pauseRetryBtn.addEventListener("click", () => { SFX.click(); startNight(G.nightIdx); });
+el.pauseMenuBtn.addEventListener("click", () => { SFX.click(); showMenu(); });
+el.btnNext.addEventListener("click", () => { SFX.click(); showNightCard(G.nightIdx + 1); });
+el.btnRetry.addEventListener("click", () => { SFX.click(); startNight(G.nightIdx); });
+el.btnMenu.addEventListener("click", () => { SFX.click(); showMenu(); });
+
+// ---------- 静音 ----------
+function toggleMute() {
+  save.muted = !save.muted;
+  persistSave();
+  el.muteBtn.textContent = save.muted ? "🔇" : "🔊";
+  if (save.muted && audioCtx) { audioCtx.suspend().catch(() => {}); }
+  if (!save.muted) { ensureAudio(); SFX.click(); }
+}
+el.muteBtn.addEventListener("click", toggleMute);
+el.muteBtn.textContent = save.muted ? "🔇" : "🔊";
+
+// 首次交互时解锁音频（浏览器自动播放策略）
+window.addEventListener("pointerdown", function unlockOnce() {
+  ensureAudio();
+  window.removeEventListener("pointerdown", unlockOnce);
+}, { once: true });
+
+// ---------- 启动 ----------
+window.addEventListener("resize", resizeFX);
+resizeFX();
+renderSlots();
+refreshMenu();
+showOverlay("menu");
+
+// 调试/测试钩子（不影响正常游玩）
+window.__starlight = {
+  get state() { return G; },
+  get save() { return save; },
+  serve: serveItem,
+  start: startNight,
+  setPaused,
+  persist: persistSave
+};
+
+})();
+  </script>
+</body>
+</html>

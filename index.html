@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>星光便利店 · 团子的午夜小站</title>
+  <meta name="description" content="原创短篇小说《摸鱼猫的星光便利店》、20款团子高清表情包下载、HTML5小游戏《星光便利店：团子的午夜班》一站体验。" />
+  <style>
+    :root {
+      --bg-deep: #0b1021;
+      --bg-card: #141c36;
+      --bg-card-hover: #1b2647;
+      --border: rgba(255, 209, 102, 0.18);
+      --gold: #ffd166;
+      --orange: #f5a85c;
+      --apron: #2b4c7e;
+      --cream: #fff4e3;
+      --muted: #a9b4d0;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at 20% 0%, #1a2548 0%, var(--bg-deep) 58%);
+      color: var(--cream);
+      min-height: 100vh;
+      line-height: 1.75;
+    }
+    /* Subtle twinkling stars */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(2px 2px at 12% 18%, rgba(255,209,102,0.55), transparent),
+        radial-gradient(1.5px 1.5px at 34% 8%, rgba(255,244,227,0.45), transparent),
+        radial-gradient(2px 2px at 68% 14%, rgba(255,209,102,0.5), transparent),
+        radial-gradient(1.5px 1.5px at 86% 26%, rgba(255,244,227,0.4), transparent),
+        radial-gradient(1.5px 1.5px at 22% 72%, rgba(255,209,102,0.35), transparent),
+        radial-gradient(2px 2px at 78% 66%, rgba(255,244,227,0.35), transparent);
+      z-index: 0;
+    }
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px 72px;
+    }
+    /* Top Navigation */
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(11, 16, 33, 0.82);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--cream);
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.02em;
+    }
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 209, 102, 0.14);
+      padding: 2px;
+    }
+    nav.tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab-btn:hover {
+      color: var(--cream);
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .tab-btn.active {
+      color: #161b2e;
+      background: linear-gradient(135deg, var(--gold), var(--orange));
+      box-shadow: 0 6px 18px rgba(255, 209, 102, 0.28);
+    }
+    /* Hero */
+    .hero {
+      padding: 40px 0 28px;
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 28px;
+      align-items: center;
+    }
+    @media (max-width: 780px) {
+      .hero { grid-template-columns: 1fr; text-align: center; padding-top: 28px; }
+      .hero-actions { justify-content: center; }
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--gold);
+      background: rgba(255, 209, 102, 0.12);
+      border: 1px solid rgba(255, 209, 102, 0.3);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+      line-height: 1.22;
+      letter-spacing: 0.01em;
+    }
+    .hero h1 span { color: var(--gold); }
+    .hero p {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 1.02rem;
+      max-width: 560px;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.94rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--cream);
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+      background: var(--bg-card-hover);
+      border-color: rgba(255, 209, 102, 0.45);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold), var(--orange));
+      color: #161b2e;
+      border-color: transparent;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #ffe08a, #f7b673);
+      color: #161b2e;
+    }
+    .hero-visual {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .mascot-card {
+      background: linear-gradient(160deg, rgba(43, 76, 126, 0.45), rgba(20, 28, 54, 0.92));
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px 24px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      max-width: 280px;
+      width: 100%;
+    }
+    .mascot-card img {
+      width: 176px;
+      height: 176px;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 20px rgba(0,0,0,0.45));
+    }
+    .mascot-caption {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: var(--gold);
+      font-weight: 600;
+    }
+    /* Panels */
+    .panel { display: none; animation: fadeIn 0.25s ease; }
+    .panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Novel Reader */
+    .reader-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+    .chapter-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.03);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pill:hover { color: var(--cream); border-color: rgba(255,209,102,0.4); }
+    .pill.active {
+      background: rgba(255, 209, 102, 0.18);
+      color: var(--gold);
+      border-color: var(--gold);
+      font-weight: 600;
+    }
+    .reader-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .reader-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: clamp(22px, 4vw, 48px);
+      box-shadow: var(--shadow);
+      max-width: 820px;
+      margin: 0 auto;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .reader-box.paper {
+      background: #f9f3e7;
+      color: #2c241b;
+      border-color: #e4d5bc;
+    }
+    .reader-box.paper h2 { color: #8c4a14; }
+    .reader-box.paper .novel-meta { color: #7a6650; }
+    .reader-box.paper li { color: #3a2f24; }
+    .reader-box h2 {
+      margin: 0 0 18px;
+      font-size: 1.5rem;
+      color: var(--gold);
+      border-bottom: 1px dashed rgba(255, 209, 102, 0.25);
+      padding-bottom: 10px;
+    }
+    .reader-box.font-sm { font-size: 0.96rem; }
+    .reader-box.font-md { font-size: 1.08rem; }
+    .reader-box.font-lg { font-size: 1.22rem; }
+    .reader-box p {
+      margin: 0 0 1.1em;
+      text-indent: 2em;
+    }
+    .reader-box ul {
+      margin: 0 0 1.2em;
+      padding-left: 1.4em;
+    }
+    .reader-box li { margin-bottom: 0.45em; }
+    .chapter-nav-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 209, 102, 0.16);
+    }
+
+    /* Stickers Gallery */
+    .sticker-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+    .search-input {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      color: var(--cream);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      min-width: 210px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--gold); }
+    .sticker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 16px;
+    }
+    .sticker-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .sticker-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(255, 209, 102, 0.45);
+    }
+    .sticker-stage {
+      height: 188px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      position: relative;
+      background: #1b2238;
+    }
+    .sticker-stage.bg-light { background: #ededed; }
+    .sticker-stage.bg-check {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(45deg, #dcdcdc 25%, transparent 25%),
+        linear-gradient(-45deg, #dcdcdc 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #dcdcdc 75%),
+        linear-gradient(-45deg, transparent 75%, #dcdcdc 75%);
+      background-size: 18px 18px;
+      background-position: 0 0, 0 9px, 9px -9px, -9px 0px;
+    }
+    .sticker-stage img {
+      max-width: 156px;
+      max-height: 156px;
+      object-fit: contain;
+    }
+    .sticker-num {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(11, 16, 33, 0.72);
+      color: var(--gold);
+    }
+    .sticker-body {
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .sticker-title {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--cream);
+    }
+    .sticker-mood {
+      font-size: 0.8rem;
+      color: var(--gold);
+    }
+    .sticker-scene {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.45;
+      flex: 1;
+    }
+    .sticker-dl {
+      margin-top: 8px;
+      width: 100%;
+      padding: 7px 10px;
+      font-size: 0.85rem;
+      border-radius: 10px;
+    }
+
+    /* Game Section */
+    .game-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 16px;
+    }
+    .game-frame-wrap {
+      background: #090d1a;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .game-frame {
+      width: 100%;
+      height: 760px;
+      border: 0;
+      display: block;
+    }
+    @media (max-width: 640px) {
+      .game-frame { height: 680px; }
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(6, 9, 20, 0.86);
+      backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal.open { display: flex; }
+    .modal-content {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      max-width: 920px;
+      max-height: 90vh;
+      overflow: auto;
+      padding: 16px;
+      position: relative;
+    }
+    .modal-content img { width: 100%; height: auto; border-radius: 12px; display: block; }
+    .modal-close {
+      position: sticky;
+      top: 0;
+      float: right;
+      margin-bottom: 10px;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin-top: 56px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255, 209, 102, 0.12);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" onclick="switchTab('novel'); return false;">
+        <img src="assets/stickers_png/wechat/tuanzi_01_moyu.png" alt="团子店长" />
+        <span>星光便利店 · 团子的午夜小站</span>
+      </a>
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="novel" onclick="switchTab('novel')">📖 读小说</button>
+        <button class="tab-btn" data-tab="stickers" onclick="switchTab('stickers')">🎨 下表情包</button>
+        <button class="tab-btn" data-tab="game" onclick="switchTab('game')">🎮 玩游戏</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" id="top">
+    <section class="hero">
+      <div>
+        <div class="badge">✨ 凌晨 02:17 营业中 · 原创 IP 联动小站</div>
+        <h1>欢迎光临<span>星光便利店</span></h1>
+        <p>这里收留还没睡着的夜行人类：读完橘猫店长团子的五章短篇小说，抱走 20 款高清透明底表情包，再亲自替团子值一班午夜收银台。</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="switchTab('novel')">📖 开始读小说</button>
+          <button class="btn" onclick="switchTab('stickers')">🎨 浏览 20 款表情包</button>
+          <button class="btn" onclick="switchTab('game')">🎮 立即玩午夜班</button>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="mascot-card">
+          <img src="assets/stickers_png/telegram/tuanzi_05_ganbei.png" alt="团子店长举热牛奶干杯" />
+          <div class="mascot-caption">「辛苦啦，干杯！」—— 店长 · 团子</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. Novel Panel -->
+    <section id="panel-novel" class="panel active" aria-label="原创小说阅读">
+      <div class="reader-toolbar">
+        <div class="chapter-pills" id="chapter-pills"></div>
+        <div class="reader-controls">
+          <button class="pill" onclick="setFontSize('sm')">A-</button>
+          <button class="pill active" id="font-md-btn" onclick="setFontSize('md')">A</button>
+          <button class="pill" onclick="setFontSize('lg')">A+</button>
+          <button class="pill" id="theme-toggle-btn" onclick="togglePaper()">☀️ 暖纸模式</button>
+          <a class="pill" href="assets/novel.md" download="摸鱼猫的星光便利店.md" style="text-decoration:none;">⬇️ 下载全文 MD</a>
+        </div>
+      </div>
+      <article class="reader-box font-md" id="reader-box"></article>
+    </section>
+
+    <!-- 2. Stickers Panel -->
+    <section id="panel-stickers" class="panel" aria-label="团子表情包下载">
+      <div class="sticker-toolbar">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <input type="search" class="search-input" id="sticker-search" placeholder="搜索文案、情绪或场景..." oninput="renderStickers()" />
+          <select class="search-input" id="platform-select" style="min-width:170px;" onchange="renderStickers()">
+            <option value="telegram">Telegram 高清 (512×512)</option>
+            <option value="wechat">微信表情 (240×240)</option>
+            <option value="feishu">飞书表情 (240×240)</option>
+          </select>
+          <select class="search-input" id="bg-select" style="min-width:140px;" onchange="renderStickers()">
+            <option value="dark">深色聊天背景</option>
+            <option value="light">浅色聊天背景</option>
+            <option value="check">透明棋盘格</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn" onclick="openContactSheet()">🖼️ 总览拼图</button>
+          <a class="btn btn-primary" href="downloads/tuanzi_sticker_pack_v2.zip" download="tuanzi_sticker_pack_v2.zip">📦 一键下载全套 ZIP (20款)</a>
+        </div>
+      </div>
+      <div class="sticker-grid" id="sticker-grid"></div>
+    </section>
+
+    <!-- 3. Game Panel -->
+    <section id="panel-game" class="panel" aria-label="星光便利店小游戏">
+      <div class="game-header">
+        <div>
+          <strong style="font-size:1.08rem; color:var(--gold);">🎮 《星光便利店：团子的午夜班》</strong>
+          <div style="font-size:0.88rem; color:var(--muted);">操作提示：点击菜单或按键盘 <code>1 / 2 / 3</code> 快速出餐，<code>P</code> 暂停，<code>M</code> 静音；连击攒满星光瓶触发星光大爆发！</div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a class="btn btn-primary" href="game.html" target="_blank" rel="noopener">↗️ 全屏独立窗口游玩</a>
+        </div>
+      </div>
+      <div class="game-frame-wrap">
+        <iframe id="game-iframe" class="game-frame" title="星光便利店：团子的午夜班" src="about:blank"></iframe>
+      </div>
+    </section>
+
+    <footer>
+      <div>星光便利店 · 团子的午夜小站 · Built for GitHub Pages</div>
+      <div style="margin-top:4px; opacity:0.8;">休息不是奖品，是电费。祝你今晚好梦。</div>
+    </footer>
+  </main>
+
+  <div class="modal" id="sheet-modal" onclick="if(event.target===this) closeContactSheet()">
+    <div class="modal-content">
+      <button class="btn modal-close" onclick="closeContactSheet()">✕ 关闭</button>
+      <img src="assets/contact_sheet.png" alt="团子 20 款表情包总览拼图" />
+    </div>
+  </div>
+
+  <script>
+    const DATA = {"novelTitle": "摸鱼猫的星光便利店", "chapters": [{"title": "一、凌晨两点十七分", "blocks": [{"type": "p", "text": "凌晨两点十七分，城市里最后一班地铁早就睡着了，只有写字楼的格子间还亮着几盏倔强的白灯，像一句没写完的话。"}, {"type": "p", "text": "老城区一条没有门牌号的窄巷尽头，一间挂着淡黄色霓虹灯牌的小店正安安静静地亮着——从末班车驶离、街灯熄灭的那一刻起，它就亮着了。灯牌上写着五个圆滚滚的字：星光便利店。最后一个「店」字的灯管有点老化，亮起时会发出轻轻的「嗡」声，像是这家店在开口说话前先清了清嗓子。"}, {"type": "p", "text": "柜台后面，一只圆得像刚出炉菠萝包的橘猫正把下巴搁在收银机上。她系着一条深蓝色的小围裙，胸口别着一枚歪歪扭扭的金色星星徽章——缝线走得七扭八歪，有一角还被摩挲得有些发白，但她每天夜里都会把它擦得锃亮。"}, {"type": "p", "text": "她叫团子，这家店的夜班店长，也是全城公认的「合法摸鱼大师」。"}, {"type": "p", "text": "「凌晨两点，人类都该做梦去了。」团子打了个大大的哈欠，把两条毛茸茸的前爪揣进肚皮底下，「今天又能安稳睡到三点半，完美。」"}, {"type": "p", "text": "话音刚落，自动门「叮咚」一声滑开了。"}, {"type": "p", "text": "一阵带着凉意的夜风卷进来，紧跟着走进一个顶着黑眼圈的年轻人。他叫林舟，是刚修完线上紧急 Bug 的程序员，肩膀垮得像背了两座服务器，眼神空洞得仿佛灵魂还留在公司的会议室里。"}, {"type": "p", "text": "「欢迎光临。」团子勉强睁开一只眼，顺手把滑到鼻尖的小围裙往上提了提，「客人，您这脸色，像是刚和需求文档大战了三百回合。」"}, {"type": "p", "text": "林舟愣了一下，揉了揉眼睛：「猫……会说话？」"}, {"type": "p", "text": "「凌晨两点的便利店，什么都有可能发生。」团子熟练地跳上吧台，用肉垫拍了拍菜单牌，「别客气，星光便利店只招待还没睡着的夜行人类。今天想来点什么？」"}, {"type": "p", "text": "菜单上只有三样东西："}, {"type": "list", "items": ["**冰镇星光美式**：一口下去，能把脑子里打结的焦虑冻成碎冰。", "**热气腾腾关东煮**：萝卜和鱼丸吸饱了高汤，专治加班后的胃凉和心凉。", "**云朵好梦包**：咬开会冒出桂花味的白气，保证今晚一觉睡到自然醒，绝不梦到老板发消息。"]}, {"type": "p", "text": "林舟看着菜单，长长地叹了一口气：「三样……都来一份吧。我改代码改到怀疑人生，总觉得明天太阳升起来之前，肯定又会有新的加班在等我。等这个版本上线，我就好好睡它三天三夜。」"}, {"type": "p", "text": "「又加班？！」团子的耳朵猛地竖起来，圆脸写满了同情与震惊，爪子啪地拍在柜台上，「简直不讲猫道。等着，本猫亲自给你配齐。」"}, {"type": "p", "text": "她麻利地转身，尾巴在空中划出一道优雅的弧线。"}, {"type": "p", "text": "冰块落进玻璃杯里叮当作响，关东煮的锅盖掀开时腾起一片暖融融的白雾，蒸笼里的云朵好梦包白白胖胖、软乎乎。不到一分钟，三样夜宵整整齐齐地摆在了林舟面前。"}, {"type": "p", "text": "林舟喝了一口关东煮的汤，暖意顺着喉咙一直滑到指尖，紧绷了一整晚的肩膀终于松了下来。他又咬了一口好梦包，甜丝丝的桂花香在嘴里散开，眼皮立刻舒服地发沉。"}, {"type": "p", "text": "「多少钱？」他掏出手机，准备扫码。"}, {"type": "p", "text": "「我们这儿不收钱。」团子摇了摇头，从柜台底下摸出一只透明的小玻璃瓶，拧开盖子凑到他面前，「只需要您把刚才那声叹气，装进这个瓶子里。」"}, {"type": "p", "text": "林舟半信半疑，对着瓶口轻轻呼出一口气。奇妙的事情发生了——那团原本沉甸甸的疲惫，一落进玻璃瓶里，竟然化作了一小簇暖黄色的星光，在瓶底轻轻跳动。"}, {"type": "p", "text": "「搞定收工。」团子满意地盖上木塞，朝他比了个圆滚滚的赞，「这些星光就是我们便利店的电费。您把烦恼留在这儿，带着好梦回家吧。」"}, {"type": "p", "text": "林舟看着手里还带着余温的冰美式，忍不住笑了。他朝团子挥了挥手：「谢谢你，团子店长。明天见。」"}, {"type": "p", "text": "「可别说『明天见』，请明天准时下班，好好睡觉。」团子举起一小杯热牛奶，隔空朝他碰了碰杯，「辛苦啦，干杯。」"}, {"type": "p", "text": "自动门「叮咚」合上，林舟的身影消失在巷口的路灯下。"}, {"type": "p", "text": "团子把那只装满星光的玻璃瓶摆上货架。货架已经挺满了，大小不一的瓶子排成一排，瓶底的星光微微闪烁，像一整架睡着的萤火虫。"}, {"type": "p", "text": "她的目光扫过最上层。那里孤零零地放着一只空瓶，木塞没有盖上，像是留着等谁来把它装满。"}, {"type": "p", "text": "团子没有多看。她重新把自己团成一颗橘色的毛球，趴回收银机旁边的软垫上。"}, {"type": "p", "text": "「呼……距离下一位加班的倒霉蛋推门，大概还有十分钟。抓紧时间，继续摸鱼。」"}, {"type": "p", "text": "夜色温柔，星光便利店的灯光，仍在静静等待着下一个需要被治愈的夜归人。"}]}, {"title": "二、常客们", "blocks": [{"type": "p", "text": "巷子里的人都知道一个不成文的默契：进了星光便利店，别问猫为什么会说话，别问为什么不收钱，也别问太多。"}, {"type": "p", "text": "夜行人类之间也有默契。大家谁也不比谁容易，能互相点个头，已经是这条巷子里最高的礼仪。"}, {"type": "p", "text": "常客里来得最勤的，反倒是最不像「常客」的那一个。"}, {"type": "p", "text": "林舟第一次来，是为了修一个线上紧急 Bug。第二次来，没有什么紧急 Bug，他也绕到了巷口。第三次，他给自己找的理由是「补充星光」。到了第五次，他干脆不找理由了。"}, {"type": "p", "text": "白天他属于机房、属于需求评审会、属于那个随时会 @他 的群聊；只有夜里，推开那扇门，听见「叮咚」一声，他才重新变回一个可以叹气的人。出租屋只是睡觉的地方，公司里他是编号一样的资源，只有这家只在凌晨开门的小店，把他当「今天辛苦了、值得一碗热汤」的人对待。"}, {"type": "p", "text": "这件事他谁也没说过。他只是像所有夜行人类一样，朝柜台后的猫点点头，点一份夜宵，装一瓶叹气，然后带着好梦回家。"}, {"type": "p", "text": "这家只在凌晨开门的小店，不知从何时起，聚起了一群本不该相遇的人。"}, {"type": "p", "text": "有刚下夜班的程序员，有赶稿的插画师，有收车的司机，有挑灯夜战的考生，有下夜班的护士，有睡不着的人，也有不想回家的人。白天他们互不相识，只有在这里，在这片淡黄色的光底下，才互相点个头，分一锅热汤。货架上每一瓶星光，都是谁的一部分「我在用力活」。"}, {"type": "p", "text": "没有人多话。大家都累。可自动门叮咚一响，关东煮的白汽一冒，软垫上的猫打个哈欠、睁开一只眼——各自就都松了一点点。"}, {"type": "p", "text": "这家店没有员工手册，可每个人都自发地守着一份不上班的「班」。"}, {"type": "p", "text": "头一位打破默契的，是个扎着丸子头的姑娘。"}, {"type": "p", "text": "她是小满，自由插画师，凌晨十二点半准时推门进来，怀里永远抱着一个边角磨白的速写本。她的指甲缝里藏着洗不干净的颜料，宽大的毛衣袖口永远挽不到手腕以上——她说那是画笔的「工位」。"}, {"type": "p", "text": "「一杯星光美式，去冰。」她把一张脸埋进菜单牌后面，只露出一双熬得通红眼睛，「求求了，再不出图，编辑就要把我从他的通讯录里拉黑删除一条龙了。」"}, {"type": "p", "text": "「您的胃确定还好吗？」团子用爪子背敲了敲菜单牌，「美式是给您脑子里的结用的，不是给胃用的。」"}, {"type": "p", "text": "「没事，惯坏了。」小满把速写本摊开在吧台上，一边等咖啡一边飞快地画着什么。"}, {"type": "p", "text": "那几天她正在赶一本绘本，截稿日像一根越收越紧的弦。她画得很用力，可画出来的东西连她自己都说服不了。"}, {"type": "p", "text": "「我是不是废了。」第四天凌晨，小满盯着空杯子忽然说，「以前我半夜三点灵感来了会爬起来画画，那时候再累都开心。现在我一看见画布就想交稿，就想甲方，就想尾款。团子店长，你说我是不是把喜欢的事情做成讨厌的事情的典范？」"}, {"type": "p", "text": "团子没有立刻回答。她把一杯热牛奶推到她手边，慢吞吞地说："}, {"type": "p", "text": "「本猫店里有一条规矩，比不收钱还大。」"}, {"type": "p", "text": "「什么规矩？」"}, {"type": "p", "text": "「想画什么之前，先想吃什么。」团子舔了舔爪子，「您画的是截稿日，可您刚才咽口水的时候，想的是关东煮里的萝卜。人呐，嘴上赶着稿，身体还是很诚实地想着萝卜的。」"}, {"type": "p", "text": "小满愣了一下，噗地笑出声。那是她那几天第一次笑。"}, {"type": "p", "text": "「先吃，再画。」团子跳下吧台，从蒸笼里夹出一个热腾腾的萝卜放进她的小碟子里，「画不出来就发罢工声明，本猫帮您盖章。」"}, {"type": "p", "text": "那天小满吃掉了两块萝卜，画到了凌晨四点。走的时候，她把一张画贴在柜台边的软木板上——画上的橘猫系着深蓝色围裙，胸口别着星星徽章，正傲娇地把脸别向一边，尾巴却诚实地卷成了一个问号。"}, {"type": "p", "text": "「挂你的画可以，」团子从软垫上抬起眼皮，「但别写『可爱』两个字。本猫是店长，不是吉祥物。」"}, {"type": "p", "text": "软木板上很快攒了一排画：等末班车打盹的老陈、对着窗外发呆的连帽衫青年、抱着电脑包睡着的程序员。小满的绘本后来真的画完了，编辑起了个很普通的名字，她自己却喜欢得很——《还醒着的人》。"}, {"type": "p", "text": "「画的是谁？」有一次林舟问她。"}, {"type": "p", "text": "「画的是一条巷子里的夜猫子们。」小满把速写本夹在腋下，眼睛弯了弯，「还有一个不用露脸但很重要的店长。」"}, {"type": "p", "text": "第二位常客出现得比谁都准时。"}, {"type": "p", "text": "凌晨三点整，自动门会「叮咚」一声，进来一个瘦高的青年，穿着洗得发白的连帽衫，脖子上挂着一副降噪耳机。他点一份关东煮，却只喝汤，不吃料；他永远坐在靠窗的位置，望着巷口来来往往的车灯，能望到天亮。"}, {"type": "p", "text": "他叫阿澈。失眠夜猫子，作息表上的夜行动物。"}, {"type": "p", "text": "「您这关东煮，料都不动啊。」有一天团子忍不住问。"}, {"type": "p", "text": "「喝汤就行了。」阿澈声音很轻，「喝汤的时候，东西有个响声。锅里有声音，人就不算太安静。」"}, {"type": "p", "text": "团子没再问。她只是从那以后，每天夜里三点都准时给他留一杯热水，和一份只喝汤的关东煮。"}, {"type": "p", "text": "后来有一天下雨，阿澈来得比平时晚，肩膀湿了一片。他坐在窗边，忽然开口，像是终于攒够了勇气，又像是只是需要一个人知道："}, {"type": "p", "text": "「我半年前被裁员了。」"}, {"type": "p", "text": "柜台后面传来极轻的一声「哦」。阿澈有些意外地抬头。团子没有露出同情或者惊讶的表情，只是继续用爪子理着尾巴上的毛。"}, {"type": "p", "text": "「没告诉家里人。每天还是照常出门，坐在图书馆待到晚上。」他说，「晚上又睡不着。一闭眼就想到第二天怎么办。店长，你说我是不是有病，明明最忙的时候，却连一天都安排不好。」"}, {"type": "p", "text": "「您这不是病。」团子说，「您这是把白天用来演给别人看，把晚上留给自己清算。账都堆在晚上算，当然睡不着。」"}, {"type": "p", "text": "阿澈沉默了很久。"}, {"type": "p", "text": "「那该怎么办？」"}, {"type": "p", "text": "「把账挪个地方。」团子从蒸笼里拿出一个云朵好梦包，推到他面前，「白天演累了，就承认自己累了。承认了，梦才有地方进来。」"}, {"type": "p", "text": "那之后的某个凌晨，自动门「叮咚」一声，进来的却不是阿澈。是清晨五点，天蒙蒙亮，团子正要关灯，看见阿澈站在巷口，眼下难得没有黑眼圈。"}, {"type": "p", "text": "「店长。」他说，「我昨晚睡了八个小时。醒来第一件事，是给我妈打了个电话，说我在找工作，不着急，让她别担心。」"}, {"type": "p", "text": "「好梦包起效了？」"}, {"type": "p", "text": "「起效了。」阿澈笑了笑，「不过我看，是终于有地方睡觉了。」"}, {"type": "p", "text": "他以后还是会来，还是凌晨三点，还是只喝汤。只是他不再望着巷口发呆了——有时候他掏出速写笔画画，有时候他对着空气比划，像在排练什么面试。小满后来发现，阿澈的速写本里画满了各种机械小玩具，「他想开家工作室，做玩具」。"}, {"type": "p", "text": "「失眠的人一旦有了盼头，」团子评价道，「觉就来得比猫步还准。」"}, {"type": "p", "text": "第三位常客，是这条巷子里最老的人物。"}, {"type": "p", "text": "老陈开末班车，104 路，收车时间刚好绕经巷口。他凌晨十二点四十进来，点一杯热水，能坐到一个小时以后。他不怎么说话，就看着货架发呆，或者跟团子有一搭没一搭地聊。"}, {"type": "p", "text": "「这条巷子以前不是这样的。」有一天他呷着热水说，「以前这儿有个人类店长，姓陆，大家都叫他阿恒。高个子，总端着个保温杯，夜里两点准时给巷子里的流浪猫冲牛奶。」"}, {"type": "p", "text": "团子理毛的爪子停了半拍。"}, {"type": "p", "text": "「后来呢？」林舟恰好也在——那几天他总来，修不完的 Bug 让他把这家店当成了第二个工位。"}, {"type": "p", "text": "「后来他病了。」老陈的声音低了下去，「熬的。大项目上线，连着一个月没合眼，人直接倒在了柜台后面。送回家乡养病，店就托付给了这只猫。」"}, {"type": "p", "text": "「猫也能托付？」"}, {"type": "p", "text": "「你试试让一只猫看店。」老陈朝团子努努嘴。团子正假装睡觉，耳朵却动了一下。"}, {"type": "p", "text": "「阿恒走的那天晚上，」老陈说，「我把店里的灯全检查了一遍。那只猫蹲在货架最上层，守着一只空瓶子，守了一整夜。第二年今天也一样，年复一年。那条巷子就他们俩的规矩，我一个开公交车的都知道。」"}, {"type": "p", "text": "林舟回头去看货架最上层。那只空瓶安安静静地立着，木塞没有盖上。"}, {"type": "p", "text": "「它在等什么？」"}, {"type": "p", "text": "「等一个人回来把瓶子装满呗。」老陈拎起保温杯，站起身，拍了拍身上的水汽，「不过我跟你说，巷子里流传的说法可多了。有人说星光瓶是白天的城市把剩下的暖意存了起来，让猫收着；有人说叹气里藏着半条命，装一瓶少一瓶；还有人说，这店根本不需要电费，是夜猫子们的念头把灯点亮的。」"}, {"type": "p", "text": "他走到门口，回头眨了眨眼："}, {"type": "p", "text": "「你问我哪个是真的？我不知道。我只知道，我收车回来再晚，拐进巷口看见那盏灯，就觉得这城市还没睡死。——灯在，人就散不了。」"}, {"type": "p", "text": "自动门叮咚合上。团子跳上货架，用爪子轻轻碰了碰那只空瓶的瓶身，像是在跟谁打招呼。"}, {"type": "p", "text": "「今天的故事费，」她小声说，「就听到这儿吧。再往前的事，本猫只讲给要走的人听。」"}]}, {"title": "三、空瓶子", "blocks": [{"type": "p", "text": "那天夜里最后走的是林舟。"}, {"type": "p", "text": "他坐在窗边的位置上，面前的冰美式早就化完了冰。团子没有赶他，自顾自地趴在收银机旁边，尾巴有一下没一下地敲着台面。"}, {"type": "p", "text": "「店长，」林舟忽然开口，「我能不能问几个问题。」"}, {"type": "p", "text": "「问吧。凌晨两点的问题，通常白天没有答案，所以得趁早问。」"}, {"type": "p", "text": "「为什么不收钱？」"}, {"type": "p", "text": "「收了钱，交易就结束了。」团子眼睛都没睁，「收叹气，联系才留下来。您想想，您要是付了钱，走出这扇门的时候心里想的是『两清了』；您要是留了叹气，心里想的是『我还欠这店一口气，下次还来』。您说，哪种客人留得长？」"}, {"type": "p", "text": "林舟被逗笑了：「您这店还搞会员制。」"}, {"type": "p", "text": "「那当然，本猫这是长期主义。」团子翻了个身，露出肚皮，又立刻不好意思地蜷回去，「第二个问题呢。」"}, {"type": "p", "text": "「星光到底是从哪儿来的？」"}, {"type": "p", "text": "团子终于睁开了眼。琥珀色的眼睛里映着货架上明明灭灭的瓶瓶罐罐。"}, {"type": "p", "text": "「您试过一个人扛事儿吗？」她问。"}, {"type": "p", "text": "「加班的时候，算一个。」"}, {"type": "p", "text": "「叹气是什么东西？」团子说，「叹气是世界最重的东西。您扛不动的时候，它就出来了。可是您猜怎么着——」她把爪子轻轻搭在柜台上，「叹气要是被人接住了，它就会变轻。轻到最后，就变成一点点光。你们人类管它叫星光，我们猫管它叫『接住了』。」"}, {"type": "p", "text": "「所以星光是……被接住的叹气？」"}, {"type": "p", "text": "「所以星光是有人愿意接。」团子重新趴好，「这店里的每一瓶星光，都是某个本来准备一个人硬扛的家伙，肯停下来喘口气的证据。电费？才不是。电费只是顺便。」"}, {"type": "p", "text": "林舟低头看着自己的手。那双手这周敲了两万多次键盘，修了七个 Bug，回了无数条「收到」。"}, {"type": "p", "text": "「第三个问题。」他说，「为什么只在凌晨开门？」"}, {"type": "p", "text": "「因为凌晨来的人，都在用力地活着。」团子的尾巴尖轻轻卷了一下，「白天他们属于公司、属于客户、属于 KPI。只有凌晨，门一开，他们才属于自己。这种时候递过去的东西，才不算施舍，算作陪。」"}, {"type": "p", "text": "她顿了顿，声音低了下去。"}, {"type": "p", "text": "「而且，本猫是猫。猫本来就是夜里的动物。守着一家只在夜里亮灯的店，对一只猫来说，是最舒服不过的事了。」"}, {"type": "p", "text": "这句话说完，窗口安静了下来。巷子里只有霓虹灯管的嗡嗡声，像店在轻轻清嗓子。"}, {"type": "p", "text": "「团子店长，」林舟换了个称呼，声音也放轻了，「阿恒店长……还会回来吗？」"}, {"type": "p", "text": "团子没有立刻回答。她跳上货架，把那只空瓶捧下来，放在柜台上。木塞歪歪地搁在旁边，像是十一年都没盖上过。"}, {"type": "p", "text": "「他走的那天，我在场。」她终于说，「不是您想的那种场面。救护车进不了这条巷子，太窄了。几个护士用担架把他从店里抬出去，他昏睡着，右手一直垂在外面。」"}, {"type": "p", "text": "「他手里攥着那只玻璃瓶。」"}, {"type": "p", "text": "「空瓶。他让我收好夜行人类的叹气，说那是店的电费。他说等他养好了病，就回来替我的班。」团子的声音很稳，稳得像在念一份写了十一年的值班表，「我这只猫，那晚没接住他的叹气。他最重的那口气，我没能装进瓶子里。」"}, {"type": "p", "text": "「所以这只瓶子一直空着。」林舟轻声说。"}, {"type": "p", "text": "「所以这只瓶子一直空着。」团子把木塞推回瓶口，没有盖上，「我在等。等他回来，把属于他的那口气装进来。要是他哪天……实在回不来，」她顿了顿，「那就等哪个夜行人类愿意替他叹一口气，我也收。」"}, {"type": "p", "text": "「十一年了，」她补了一句，语气又轻描淡写下去，「巷子里的叹气换了几千瓶，就没人肯替一个不在的人叹气。也好，说明大家的日子都还过得去。」"}, {"type": "p", "text": "店里安静了一会儿。"}, {"type": "p", "text": "灯还亮着，货架上几千瓶星光明明灭灭，暖得像一整条银河。可团子知道，这么多光里，没有一束是那个人的。十一年，她守着这条巷子、这家店、这只空瓶，像在守一个没人来赴的约定。"}, {"type": "p", "text": "她有时候也想：也许他不会回来了。"}, {"type": "p", "text": "可每天晚上，自动门「叮咚」一响，总有夜行人类推门进来，她又忍不住告诉自己：再等等嘛。用力活着的人，不会说没就没的。"}, {"type": "p", "text": "「团子，」林舟忽然叫她，「要是他一直不回来呢？」"}, {"type": "p", "text": "猫尾巴在半空中停了一下。"}, {"type": "p", "text": "「那就等到这家店打烊呗。」她过了一会儿才说，声音很低，「这家店天天打烊，所以——我天天都等到天亮。」"}, {"type": "p", "text": "说完，她把木塞推回瓶口原处，像把一页读了十遍的书，合上，又翻开。"}, {"type": "p", "text": "林舟看着那只空瓶，忽然明白了一件事：这家店不收钱，是因为叹气比钱重；而这世上最难装瓶的叹气，是替别人叹的那一口。"}, {"type": "p", "text": "「等这个版本上线，」他鬼使神差地又说了一遍那句口头禅，「我……」"}, {"type": "p", "text": "「您又要拿『等』字当借口。」团子打断他，琥珀色的眼睛似笑非笑，「客人，版本上线以后呢？还有下一个版本。您的人生难道要一格一格地『等』完才能过吗？」"}, {"type": "p", "text": "林舟张了张嘴，没能反驳。"}, {"type": "p", "text": "团子从软垫上爬起来，把空瓶端端正正地放回货架最上层，动作轻得像在摆放一个易碎的梦。"}, {"type": "p", "text": "「睡觉去。」她说，「天快亮了，本猫要打烊了。记住本店规矩——烦恼装瓶，好梦带走。至于『等』这个字，本店不接受预付。」"}]}, {"title": "四、熄灯的那晚", "blocks": [{"type": "p", "text": "年底冲刺周，整条巷子的夜行人类都多了起来。"}, {"type": "p", "text": "写字楼的灯熄得更晚了，便利店的门叮咚得更勤了。团子还是每天夜里十二点准时亮灯，三点半准时趴下，可是她打哈欠的次数肉眼可见地多了，理毛的时间少了，连引以为傲的摸鱼都摸得心不在焉——有三天，她居然忘了给阿澈留热水。"}, {"type": "p", "text": "第七天夜里，自动门叮咚响起，进来的却是抱着电脑包的林舟。他刚修完一个紧急故障，想着顺路来换一瓶新的星光。"}, {"type": "p", "text": "店里没有开大灯。霓虹灯牌还亮着，隔着玻璃把柜台染成淡黄色。团子趴在软垫上，团得比平时更紧，呼吸又热又急，耳朵耷拉着，尾尖一下一下地拍着垫子——那是她难受的时候才会有的动作。"}, {"type": "p", "text": "「团子？！」"}, {"type": "p", "text": "橘猫勉强睁开一只眼，想说出「本猫没事」四个字，出来的却是一声哑哑的喷嚏。"}, {"type": "p", "text": "那天夜里，星光便利店挂出了一块手写的牌子，是林舟用马克笔写的，字有点丑："}, {"type": "p", "text": "**「店长得了猫流感，今日打烊。各位夜行人类，早点回家睡觉。——星光便利店」**"}, {"type": "p", "text": "消息是不知道怎么传开的。反正那天夜里，店外陆陆续续站了不少人：举着速写本的小满，裹着连帽衫的阿澈，下了末班车特意绕过来的老陈，还有几个林舟不认识的、同样顶着黑眼圈的年轻面孔。"}, {"type": "p", "text": "「店都关了，我们站着干嘛？」有人嘟囔。"}, {"type": "p", "text": "「帮店长值班呗。」老陈把保温杯往柜台边一放，「她一个人看了十一年店，今晚换我们看看她。」"}, {"type": "p", "text": "于是那天夜里，星光便利店出现了一些奇怪的画面。"}, {"type": "p", "text": "林舟站在收银机后面——他对收银系统的熟悉程度出乎所有人意料，「这不就是个前端吗」，他一边说一边把小票纸卷换了新的。小满趴在吧台上手绘菜单，把三样商品画成了三个Q版形象，冰美式长出了咖啡杯的小帽子。阿澈负责关东煮——谁也没想到，全店手最稳的居然是这个失眠最严重的人，他煮东西的时候一言不发，火候拿捏得比谁都在行，「我半夜煮泡面练出来的」，他事后只解释了一句。老陈则开着他的末班车，在巷口和写字楼之间摆渡，把回不去的夜行人类一个一个捎到店里，再捎回去。"}, {"type": "p", "text": "「合法摸鱼大师的店，」老陈把最后一个醉醺醺的程序员塞进座位，回头笑道，「今晚破例，合法营业。」"}, {"type": "p", "text": "凌晨四点，店里进来一位特殊的客人：一个抱着厚厚一摞资料的考研女生，眼睛熬得通红，在门口犹豫了半天，小声问：「请、请问还营业吗？听说店长病了……我、我就买一个云朵好梦包，明天还要模考……」"}, {"type": "p", "text": "「营业。」阿澈头也没抬，从蒸笼里夹出一个云朵好梦包，放进她的袋子，「店长病了，所以我们得醒着。」他顿了顿，又补了一句，「模考而已，考砸了天也不会塌。睡觉。」"}, {"type": "p", "text": "女生愣了一下，抱着袋子，认认真真说了声谢谢。她叫苏苏，是这条巷子里新面孔，但黑眼圈和周围的老夜猫子们熟稔得像老战友。"}, {"type": "p", "text": "女生走后，店里安静下来。林舟擦着柜台，忽然发现一件事：他今晚一个 Bug 都没修，一行代码都没写，可奇怪的是，这是他这一个月里睡得最踏实的一个晚上。"}, {"type": "p", "text": "今晚他做的每件事，都有立刻能看见的回报：一杯热汤端出去，一个人的肩膀松下来；一盏灯亮着，一个夜归人少走一段夜路。没有版本，没有上线，没有「再等等」。"}, {"type": "p", "text": "他忽然想明白一件事：这一个月来，他总对自己说「再等等」，把「休息」锁在「做完」后面。可今晚他没有等「做完」，就做了点让灯暖一点的事——然后他自己也跟着暖了一点。"}, {"type": "p", "text": "原来不用把格子填满，才配休息。"}, {"type": "p", "text": "「原来她每天干的，是这种事。」他小声说，「守着别人的灯，顺便把自己的也点亮了。」"}, {"type": "p", "text": "「什么？」小满头也没抬地在补画。"}, {"type": "p", "text": "「没什么。」林舟摇摇头，「我是说，值夜班这事，比写代码难多了，也比写代码值得多了。」"}, {"type": "p", "text": "后半夜，团子的烧退了一些。她在软垫上迷迷糊糊地听见店里还有动静，挣扎着探出头——"}, {"type": "p", "text": "吧台上立着手绘的菜单牌，收银机上压着一张字条，货架上多了好几只新装瓶的星光，瓶底的暖意一闪一闪，把整面货架照得像一条小小的银河。"}, {"type": "p", "text": "字条上是好几种笔迹凑在一起写的："}, {"type": "p", "text": "**「班值完了，店长好好休息。星光我们攒下了，好梦也分你一半。——星光便利店的全体夜行人类」**"}, {"type": "p", "text": "而在货架最上层，那只十一年没被装满的空瓶子旁边，不知何时多了一只新的玻璃瓶。瓶底躺着一小簇安安静静的光。"}, {"type": "p", "text": "瓶身上贴着一张小满画的标签，字迹歪歪扭扭："}, {"type": "p", "text": "**「替一个还没回来的人叹的气。阿恒店长，辛苦啦。」**"}, {"type": "p", "text": "团子盯着那只瓶子看了很久很久。"}, {"type": "p", "text": "她慢慢地、慢慢地把自己团回一颗温暖的毛球，尾巴尖轻轻圈住了瓶子的影子。"}, {"type": "p", "text": "「……傻夜猫子们。」她的声音哑哑的，带着一点喷嚏的尾巴音，「本猫才没有感动。本猫只是觉得，今晚的电费，收得真值。」"}]}, {"title": "五、站岗", "blocks": [{"type": "p", "text": "团子的病好得比想象中快——毕竟全巷子的夜行人类轮流把「早点睡觉」这句话念给了她听，她自己反而不好意思再病下去。"}, {"type": "p", "text": "重新开灯那天夜里，店里挤满了来「参观」的夜行人类。小满的新菜单挂在了最显眼的位置，阿澈的关东煮摊位升级成了「限量供应」，老陈的末班车时刻表被裱了起来，旁边贴着一行小字：「收车以后，这里还亮着。」"}, {"type": "p", "text": "林舟是最后一个进来的。"}, {"type": "p", "text": "他今天来得格外早，十二点刚过就站在了店门口，手里拎着一袋东西。进门的时候，他深吸了一口气，像要提交什么重要的方案。"}, {"type": "p", "text": "「团子店长，」他说，「我辞职了。」"}, {"type": "p", "text": "柜台后面的团子心里「咯噔」一下，尾巴炸成了鸡毛掸子，脸上的表情却努力维持着店长的镇定：「……哦。恭喜？还是缅怀？」"}, {"type": "p", "text": "「是前者。」林舟把袋子放在柜台上打开——里面是一排小小的闹钟，「我昨天准时下了班，天没黑就回家了。我跟我妈吃了顿饭，她说我快半年没在家吃过晚饭了。然后我想，算了，版本是割不完的韭菜，我得先给自己充电。这是辞职信通过以后的第一份正式工作——」"}, {"type": "p", "text": "他拿起其中一个闹钟，郑重其事地按了一下。铃铛响了，是很轻很轻的一声「叮」。"}, {"type": "p", "text": "「——作息管理。」"}, {"type": "p", "text": "团子盯着那个闹钟看了三秒，然后「噗」地一声，笑得整张脸都埋进了爪子里。笑完了，她抬起头，琥珀色的眼睛亮晶晶的。"}, {"type": "p", "text": "「我就知道。」她说，「您以前总说，等版本上线就好好休息。这话说了一半——人生不是要一格一格『等』完才能过的。剩下半句我替您说完：休息不是奖品，是电费。机器没电了要充，人没电了，凭什么硬扛？」"}, {"type": "p", "text": "「还是您高明。」林舟苦笑着摇摇头，随即又正色起来，「对了，还有一件事。」"}, {"type": "p", "text": "他对着货架最上层的方向，认认真真地站直了，像汇报工作一样："}, {"type": "p", "text": "「阿恒店长，您好。我是林舟，前星光便利店的常客，现在的作息管理员。您的瓶子还空着，但您的店不空了——里面有几千瓶星光，有一屋子替您值班的夜猫子，还有一只虽然嘴硬、但每晚都把您的徽章擦得锃亮的猫。」"}, {"type": "p", "text": "「替我叹气这件事，他们干得很标准。」他顿了顿，轻声道，「辛苦啦。」"}, {"type": "p", "text": "店里安静了一瞬。"}, {"type": "p", "text": "团子跳上货架，没有去动那只空瓶，而是用爪子轻轻碰了碰它旁边的新瓶子，又碰了碰自己胸口的星星徽章。"}, {"type": "p", "text": "「记录在案。」她说，声音努力保持着公事公办的调子，尾巴却诚实地卷了个愉快的问号，「星光便利店，新增夜班岗一名：林舟，职责——催全员睡觉。」"}, {"type": "p", "text": "「成交。」"}, {"type": "p", "text": "那晚打烊以后，团子没有像往常一样立刻趴下。她趴在窗台上，看着巷口。老陈的末班车正好收车，慢悠悠地拐进巷口，车灯扫过霓虹灯牌，「店」字的灯管嗡嗡轻响，像是店在道晚安。"}, {"type": "p", "text": "「凌晨两点十七分，」团子打了个小小的哈欠，把前爪揣进肚皮底下，「人类都该做梦去了。」"}, {"type": "p", "text": "「不过本猫不困。」"}, {"type": "p", "text": "「店里的灯还亮着，就说明还有人在用力地活着。这种班，摸得，而且摸得心甘情愿。」"}, {"type": "p", "text": "她把自己团成一颗温暖的橘色毛球，在收银机旁边闭上眼。自动门的感应器在风里轻轻响了一声，像是谁在很远的地方，说了句「谢谢」。"}, {"type": "p", "text": "夜色温柔。"}, {"type": "p", "text": "星光便利店的灯光，会一直亮到下一个夜归人推门进来——叮咚。"}, {"type": "p", "text": "（完）"}]}], "stickers": [{"id": "01", "file": "tuanzi_01_moyu.png", "text": "合法摸鱼", "mood": "摸鱼 / 在岗训练", "scene": "上班摸鱼被抓包时理直气壮回应；午休开始"}, {"id": "02", "file": "tuanzi_02_zuozuo.png", "text": "过来坐坐", "mood": "同情 / 安慰", "scene": "对方说加班累时，递上关东煮的温柔"}, {"id": "03", "file": "tuanzi_03_youjiaban.png", "text": "又加班？！", "mood": "震惊 / 义愤", "scene": "听到对方又加班的震惊声讨"}, {"id": "04", "file": "tuanzi_04_shougong.png", "text": "搞定收工！", "mood": "得意 / 收工", "scene": "任务完成、打卡下班的庆祝"}, {"id": "05", "file": "tuanzi_05_ganbei.png", "text": "辛苦啦，干杯！", "mood": "祝福 / 送客", "scene": "晚安道别、项目收尾时举热牛奶干杯"}, {"id": "06", "file": "tuanzi_06_haomeng.png", "text": "好梦不催", "mood": "困倦 / 打哈欠", "scene": "深夜犯困、劝对方早点睡"}, {"id": "07", "file": "tuanzi_07_quancheng.png", "text": "星光全城第一", "mood": "得意 / 傲娇", "scene": "被夸店好时嘴硬得意"}, {"id": "08", "file": "tuanzi_08_wenzhu.png", "text": "都稳住了！", "mood": "慌张 / 掩饰", "scene": "手忙脚乱后强装镇定的掩饰时刻"}, {"id": "09", "file": "tuanzi_09_yikou.png", "text": "就吃一口", "mood": "馋 / 贪吃", "scene": "看到吃的走不动路"}, {"id": "10", "file": "tuanzi_10_heianquan.png", "text": "黑眼圈警告", "mood": "调侃 / 坏笑", "scene": "吐槽对方黑眼圈比夜还重"}, {"id": "11", "file": "tuanzi_11_dupi.png", "text": "肚皮免费出租", "mood": "安慰 / 治愈", "scene": "对方难过时递肉垫求抱抱"}, {"id": "12", "file": "tuanzi_12_keyide.png", "text": "你可以的！", "mood": "打气 / 加油", "scene": "为对方加油，顺带提醒先吃饭"}, {"id": "13", "file": "tuanzi_13_mobanche.png", "text": "末班车来了？", "mood": "好奇 / 张望", "scene": "打听八卦、好奇外面动静"}, {"id": "14", "file": "tuanzi_14_shoudian.png", "text": "本猫在守店", "mood": "守夜 / 靠谱", "scene": "表示自己在、放心；夜班打卡"}, {"id": "15", "file": "tuanzi_15_buyongxie.png", "text": "不用谢啦…", "mood": "害羞 / 傲娇", "scene": "被道谢时别过脸"}, {"id": "16", "file": "tuanzi_16_baoifa.png", "text": "星光大爆发！", "mood": "雀跃 / 庆祝", "scene": "重大好消息、游戏联动款"}, {"id": "17", "file": "tuanzi_17_shengqi.png", "text": "本猫生气了", "mood": "生气 / 求哄", "scene": "假装生气，除非有热牛奶"}, {"id": "18", "file": "tuanzi_18_shuijiao.png", "text": "睡他三天三夜", "mood": "幻想 / 放空", "scene": "想退休想睡觉的白日梦"}, {"id": "19", "file": "tuanzi_19_tuirenguan.png", "text": "今日特推", "mood": "推荐 / 营业", "scene": "安利云朵好梦包"}, {"id": "20", "file": "tuanzi_20_dengshei.png", "text": "等谁来接", "mood": "惆怅 / 思念", "scene": "深夜情绪、望空瓶的留白款"}]};
+    let currentChapter = 0;
+    let gameLoaded = false;
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById('panel-' + tab);
+      if (target) target.classList.add('active');
+      if (tab === 'game' && !gameLoaded) {
+        document.getElementById('game-iframe').src = 'game.html';
+        gameLoaded = true;
+      }
+      if (location.hash !== '#' + tab) {
+        history.replaceState(null, '', '#' + tab);
+      }
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function formatInline(s) {
+      return escapeHtml(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    }
+
+    function renderChapter(idx) {
+      currentChapter = idx;
+      const pills = document.getElementById('chapter-pills');
+      pills.innerHTML = DATA.chapters.map((ch, i) =>
+        `<button class="pill ${i === idx ? 'active' : ''}" onclick="renderChapter(${i})">${escapeHtml(ch.title)}</button>`
+      ).join('');
+
+      const ch = DATA.chapters[idx];
+      let html = `<div class="novel-meta" style="font-size:0.86rem; color:var(--muted); margin-bottom:6px;">《${escapeHtml(DATA.novelTitle)}》 · 第 ${idx + 1} / ${DATA.chapters.length} 章</div>`;
+      html += `<h2>${escapeHtml(ch.title)}</h2>`;
+      for (const b of ch.blocks) {
+        if (b.type === 'p') {
+          html += `<p>${formatInline(b.text)}</p>`;
+        } else if (b.type === 'list') {
+          html += '<ul>' + b.items.map(it => `<li>${formatInline(it)}</li>`).join('') + '</ul>';
+        }
+      }
+      html += `<div class="chapter-nav-footer">`;
+      html += idx > 0
+        ? `<button class="btn" onclick="renderChapter(${idx - 1}); window.scrollTo({top: 180, behavior:'smooth'});">← 上一章</button>`
+        : `<span></span>`;
+      html += idx < DATA.chapters.length - 1
+        ? `<button class="btn btn-primary" onclick="renderChapter(${idx + 1}); window.scrollTo({top: 180, behavior:'smooth'});">下一章 →</button>`
+        : `<button class="btn btn-primary" onclick="switchTab('game'); window.scrollTo({top: 0, behavior:'smooth'});">🎮 去玩《团子的午夜班》→</button>`;
+      html += `</div>`;
+      document.getElementById('reader-box').innerHTML = html;
+    }
+
+    function setFontSize(size) {
+      const box = document.getElementById('reader-box');
+      box.classList.remove('font-sm', 'font-md', 'font-lg');
+      box.classList.add('font-' + size);
+    }
+
+    function togglePaper() {
+      const box = document.getElementById('reader-box');
+      const isPaper = box.classList.toggle('paper');
+      document.getElementById('theme-toggle-btn').textContent = isPaper ? '🌙 深夜星光' : '☀️ 暖纸模式';
+    }
+
+    function renderStickers() {
+      const q = (document.getElementById('sticker-search').value || '').trim().toLowerCase();
+      const platform = document.getElementById('platform-select').value;
+      const bg = document.getElementById('bg-select').value;
+      const bgClass = bg === 'light' ? 'bg-light' : (bg === 'check' ? 'bg-check' : '');
+
+      const list = DATA.stickers.filter(s =>
+        !q || s.text.toLowerCase().includes(q) || s.mood.toLowerCase().includes(q) || s.scene.toLowerCase().includes(q) || s.id.includes(q)
+      );
+
+      const grid = document.getElementById('sticker-grid');
+      if (!list.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:36px; color:var(--muted);">没有找到匹配的团子表情，换个关键词试试～</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(s => {
+        const src = `assets/stickers_png/${platform}/${s.file}`;
+        return `
+          <div class="sticker-card">
+            <div class="sticker-stage ${bgClass}">
+              <span class="sticker-num">#${s.id}</span>
+              <img src="${src}" alt="${escapeHtml(s.text)}" loading="lazy" />
+            </div>
+            <div class="sticker-body">
+              <div class="sticker-title">${escapeHtml(s.text)}</div>
+              <div class="sticker-mood">${escapeHtml(s.mood)}</div>
+              <div class="sticker-scene">${escapeHtml(s.scene)}</div>
+              <a class="btn sticker-dl" href="${src}" download="${s.file}">⬇️ 下载 PNG</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openContactSheet() { document.getElementById('sheet-modal').classList.add('open'); }
+    function closeContactSheet() { document.getElementById('sheet-modal').classList.remove('open'); }
+
+    // Init
+    renderChapter(0);
+    renderStickers();
+    const initialHash = location.hash.replace('#', '');
+    if (['novel', 'stickers', 'game'].includes(initialHash)) {
+      switchTab(initialHash);
+    }
+  </script>
+</body>
+</html>
