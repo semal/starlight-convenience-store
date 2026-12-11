@@ -1,6 +1,7 @@
 # 团子 · 星光便利店 表情包规格说明
 
-> 角色与情绪设定以 `docs/character_bible.md`（SSOT）为准；本表为表情包交付规格。
+> 角色与情绪设定以角色设定表（SSOT）为准，仓库内路径 `assets/docs/character_bible.md`；本表为表情包交付规格。
+> v3（HALL-26 二期）：修正第 16 张文件名笔误、新增 7 款透明底循环动效、全套增加手绘质感 pass。
 
 ## 一、系列清单（20 款）
 
@@ -21,7 +22,7 @@
 | 13 | `tuanzi_13_mobanche.png` | 末班车来了？ | 好奇 / 张望 | 打听八卦、好奇外面动静 |
 | 14 | `tuanzi_14_shoudian.png` | 本猫在守店 | 守夜 / 靠谱 | 表示自己在、放心；夜班打卡 |
 | 15 | `tuanzi_15_buyongxie.png` | 不用谢啦… | 害羞 / 傲娇 | 被道谢时别过脸 |
-| 16 | `tuanzi_16_baoifa.png` | 星光大爆发！ | 雀跃 / 庆祝 | 重大好消息、游戏联动款 |
+| 16 | `tuanzi_16_baofa.png` | 星光大爆发！ | 雀跃 / 庆祝 | 重大好消息、游戏联动款 |
 | 17 | `tuanzi_17_shengqi.png` | 本猫生气了 | 生气 / 求哄 | 假装生气，除非有热牛奶 |
 | 18 | `tuanzi_18_shuijiao.png` | 睡他三天三夜 | 幻想 / 放空 | 想退休想睡觉的白日梦 |
 | 19 | `tuanzi_19_tuirenguan.png` | 今日特推 | 推荐 / 营业 | 安利云朵好梦包 |
@@ -35,9 +36,12 @@
 | Telegram 贴纸 | `assets/stickers_png/telegram/` | 512×512 | PNG 透明底 | 贴纸一方/普通均可，PNG 512 上限内 |
 | 飞书 | `assets/stickers_png/feishu/` | 240×240 | PNG 透明底 | 参照 240 或 512，此处取 240 |
 
-- 母版（512×512 透明底）存于 `assets/stickers/`，为各平台导出的源文件。
-- 总览拼图：`assets/stickers/contact_sheet.png`。
-- 生成脚本：`assets/stickers/make_stickers.py`（程序化矢量绘制，可重复生成/修改）。
+- 母版（512×512 透明底，含手绘质感 pass）存于 `assets/stickers/`，为各平台导出的源文件。
+- 总览拼图：`assets/contact_sheet.png` 与 `assets/docs/contact_sheet.png`。
+- 处理脚本：`assets/stickers/process_stickers_v3.py`（质感 pass + 平台导出 + 动效 + 拼图，可重复生成/修改）。
+  v2 的矢量母版脚本 `make_stickers.py` 未入库；v3 以 v2 的 512 导出为源做质感 pass，
+  重跑时加 `--no-texture` 并以 `assets/stickers/` 为源可避免质感叠加。
+- 动效目录：`assets/stickers_animated/gif/`（240×240）、`assets/stickers_animated/apng/`（512×512）。
 
 ## 三、角色一致性锚点（逐张核对）
 
@@ -45,9 +49,30 @@
 - 深蓝围裙 `#2B4C7E` + 白/浅蓝包边；金色星星徽章 `#FFD166`（手缝歪斜感）。
 - 琥珀圆眼 `#E8A33D`、樱粉鼻 `#F2B8C6`、内耳粉 `#F7C9CE`。
 - 文字：Hiragino Sans GB W6，彩色字面 + 白色实底剪影，深/浅聊天背景与小尺寸下均可读。
+- v3 手绘质感 pass 的约束：轮廓低频抖动 ±2px@512、纸纹颗粒 σ≈2/255、明暗 ±3.5%、
+  描边墨色调制 ±9%——幅度刻意压低，上述锚点色值不被偏移（逐张抽检确认）。
 
-## 四、已知局限
+## 四、动效规格（v3 新增）
 
-- 程序化矢量绘制，非手绘插画：细节（毛发质感、光影）以扁平卡通风格呈现。
-- 20 款为静态 PNG；GIF/APNG 动效分镜可扩展（脚本已按可参数化姿势组织）。
+7 款核心/高频表情提供透明底循环动效，8 帧 @10fps（100ms/帧）无缝循环：
+
+| 编号 | 文件名（gif / apng） | 动效设计 |
+|---|---|---|
+| 01 | `tuanzi_01_moyu` | 打盹呼吸起伏 + 轻微摆头 |
+| 03 | `tuanzi_03_youjiaban` | 震惊高频颤动 + 缩放脉冲 |
+| 04 | `tuanzi_04_shougong` | 庆祝跳起、落地压扁回弹 + 星闪 + 暖光晕 |
+| 05 | `tuanzi_05_ganbei` | 举杯轻晃 + 暖光晕呼吸 |
+| 06 | `tuanzi_06_haomeng` | 困倦呼吸起伏 + 轻倾 |
+| 16 | `tuanzi_16_baofa` | 蹦跳 + 六芒星闪 + 光晕脉冲 |
+| 17 | `tuanzi_17_shengqi` | 生气颤抖 + 微摆 |
+
+- `gif/`：240×240 透明底 GIF（微信/飞书可直接上架；单图 82–108KB，< 500KB 规范）。
+- `apng/`：512×512 全 alpha APNG 高质版（网页/归档用；GIF 的二值透明边缘在 APNG 中保留柔边）。
+- 其余 13 款静态版可按同一关键帧框架扩展。
+
+## 五、已知局限
+
+- 质感 pass 作用于位图母版（v2 矢量脚本未入库），非逐笔重绘；手绘感来自边缘抖动、
+  纸纹与墨色调制，毛发/光影细节仍为卡通概括。
+- 动效覆盖 7/20 款；其余款为静态 PNG，扩展时复用 `process_stickers_v3.py` 的关键帧框架。
 - 微信上架前需平台审核文案合规性（本系列文案均为日常用语，无敏感内容）。
