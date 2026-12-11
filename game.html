@@ -88,11 +88,14 @@
     .brand-badge {
       width: 40px; height: 40px; flex: none;
       border-radius: 12px;
-      background: linear-gradient(135deg, var(--orange), var(--accent));
+      background: var(--cream);
       display: grid; place-items: center;
       font-size: 22px;
       box-shadow: 0 4px 12px rgba(245, 168, 92, 0.4);
+      overflow: hidden;
+      padding: 1px;
     }
+    .brand-badge img { width: 100%; height: 100%; object-fit: contain; display: block; }
 
     .brand h1 {
       margin: 0;
@@ -226,6 +229,7 @@
       margin-top: 2px;
     }
     @keyframes avatarBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    .avatar-ring svg { width: 80%; height: 80%; display: block; }
     .slot.leaving .avatar-ring { animation: leaveFade 0.85s ease forwards; }
     @keyframes leaveFade { to { opacity: 0; transform: translateY(14px) scale(0.85); } }
 
@@ -445,6 +449,7 @@
       text-align: left;
     }
     .card-customer .cc-avatar { font-size: 34px; }
+    .card-customer .cc-avatar svg { width: 46px; height: 46px; display: block; }
     .card-customer .cc-name { font-size: 13.5px; font-weight: 700; color: var(--text); }
     .card-customer .cc-line { font-size: 11.5px; color: var(--muted); font-style: italic; margin-top: 2px; line-height: 1.5; }
     .card-customer.hidden { display: none; }
@@ -552,6 +557,33 @@
       .customers-row { min-height: 190px; }
       .menu-tuanzi { width: 84px; height: 84px; }
     }
+
+    /* ---- 无障碍：减少动态效果（prefers-reduced-motion: reduce）----
+     * 关闭震屏、星点闪烁、霓虹呼吸/灯管闪烁、弹跳与脉冲等装饰性循环；
+     * 反馈改为「无位移」形式：浮动得分只保留透明度淡入淡出，
+     * 状态信息全部由文字、颜色与耐心条承担，确保信息不丢失。 */
+    @media (prefers-reduced-motion: reduce) {
+      .bg-star { animation: none; opacity: 0.35; }
+      .avatar-ring { animation: none; }
+      .slot.leaving .avatar-ring { animation: leaveFadeReduced 0.85s ease forwards; }
+      @keyframes leaveFadeReduced { to { opacity: 0; } }
+      .tuanzi-wrap, .tuanzi-wrap.bounce, .tuanzi-wrap.err { animation: none; }
+      .slot.pop, .stat-pill.pop, .serve-btn.nudge, .night-btn.nudge { animation: none; }
+      .float-tip { animation: floatTipReduced 0.95s ease forwards; }
+      @keyframes floatTipReduced {
+        0% { opacity: 0; }
+        18% { opacity: 1; }
+        100% { opacity: 0; }
+      }
+      .neon-sign { animation: none; }
+      .neon-sign .flicker { animation: none; }
+      .game-shell.fever .fever-fill { animation: none; filter: brightness(1.25); }
+      .new-record { animation: none; }
+      .slot.occupied:hover, .serve-btn:hover, .night-btn:hover,
+      .primary-btn:hover, .ghost-btn:hover,
+      .icon-btn:active, .serve-btn:active, .night-btn:active,
+      .primary-btn:active, .ghost-btn:active { transform: none; }
+    }
   </style>
 </head>
 <body>
@@ -559,7 +591,7 @@
     <div id="shaker">
       <header class="header">
         <div class="brand">
-          <div class="brand-badge">🐱</div>
+          <div class="brand-badge" title="团子 · 夜班店长（表情包「合法摸鱼」裁切内联）"><img src="data:image/png;base64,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" alt="团子" width="38" height="38" /></div>
           <div>
             <h1>星光便利店：团子的午夜班</h1>
             <p id="nightLabel">本店不收钱，只收叹气</p>
@@ -697,9 +729,94 @@ const ITEMS = {
 const ITEM_KEYS = Object.keys(ITEMS);
 
 // ---------- 顾客（与小说角色一一对应） ----------
+// ---------- 顾客头像（精简矢量，绘制语言对齐 HALL-19 表情包：扁平填色 + 深棕描边 #4D3427 + 腮红 #F7C9CE） ----------
+// 取代 v2 的 emoji 占位；造型依据 docs/character_bible.md 各角色「外观」锚点。
+const AVATARS = {
+  linzhou: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M12,64 Q13,47 24,42 L40,42 Q51,47 52,64 Z" fill="#6B7A99" stroke="#4D3427" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M25,42 L32,49 L39,42" fill="#55617E" stroke="#4D3427" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M28,50 L27,56 M36,50 L37,56" stroke="#FFF4E3" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+    <circle cx="32" cy="25" r="16" fill="#F2D6B3" stroke="#4D3427" stroke-width="2"/>
+    <path d="M16,24 Q16,8 32,8 Q48,8 48,24 L44,17 L40,20 L36,16 L32,20 L28,16 L24,20 L20,17 Z" fill="#2E2A33" stroke="#4D3427" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M32,8 Q30,3 36,4" fill="none" stroke="#2E2A33" stroke-width="2" stroke-linecap="round"/>
+    <path d="M23,31 q3,1.6 6,0 M35,31 q3,1.6 6,0" fill="none" stroke="#C7B6D6" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="26.5" cy="26" r="1.5" fill="#33241A"/>
+    <circle cx="37.5" cy="26" r="1.5" fill="#33241A"/>
+    <rect x="21" y="21.5" width="11" height="8" rx="3" fill="rgba(255,255,255,0.28)" stroke="#3A3F52" stroke-width="1.8"/>
+    <rect x="32" y="21.5" width="11" height="8" rx="3" fill="rgba(255,255,255,0.28)" stroke="#3A3F52" stroke-width="1.8"/>
+    <path d="M21,24 L17,23 M43,24 L47,23" stroke="#3A3F52" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M29.5,34.5 q2.5,1.6 5,0" fill="none" stroke="#4D3427" stroke-width="1.8" stroke-linecap="round"/>
+  </svg>`,
+  xiaoman: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <circle cx="32" cy="9" r="6.5" fill="#8A5A3B" stroke="#4D3427" stroke-width="2"/>
+    <path d="M12,64 Q13,47 24,42 L40,42 Q51,47 52,64 Z" fill="#E3B23C" stroke="#4D3427" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M26,42 q6,5 12,0" fill="none" stroke="#4D3427" stroke-width="1.6"/>
+    <rect x="23" y="52" width="18" height="11" rx="2" fill="#FFF4E3" stroke="#4D3427" stroke-width="1.8"/>
+    <path d="M26,55.5 h12 M26,58.5 h9" stroke="#B6C0E0" stroke-width="1.4" stroke-linecap="round"/>
+    <circle cx="32" cy="25" r="16" fill="#F6DCC0" stroke="#4D3427" stroke-width="2"/>
+    <path d="M16,24 Q16,8 32,8 Q48,8 48,24 L44,16 Q40,20 36,15 Q32,19 28,15 Q24,20 20,16 Z" fill="#8A5A3B" stroke="#4D3427" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M17,22 q-3,4 -1,8 M47,22 q3,4 1,8" fill="none" stroke="#8A5A3B" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="22.5" cy="31" rx="3" ry="2" fill="#F7C9CE"/>
+    <ellipse cx="41.5" cy="31" rx="3" ry="2" fill="#F7C9CE"/>
+    <circle cx="26.5" cy="26" r="1.7" fill="#33241A"/>
+    <circle cx="37.5" cy="26" r="1.7" fill="#33241A"/>
+    <circle cx="27.1" cy="25.4" r="0.6" fill="#fff"/>
+    <circle cx="38.1" cy="25.4" r="0.6" fill="#fff"/>
+    <path d="M24,29.5 q2.5,1.2 5,0 M35,29.5 q2.5,1.2 5,0" stroke="#E58A8A" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <path d="M29.5,34 q2.5,2.4 5,0" fill="none" stroke="#4D3427" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M45,17 l6,-5" stroke="#3A3F52" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M51,12 l2,-1.6" stroke="#FFD166" stroke-width="2.2" stroke-linecap="round"/>
+  </svg>`,
+  ache: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M12,64 Q13,47 24,42 L40,42 Q51,47 52,64 Z" fill="#D8DCE2" stroke="#4D3427" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M20,44 Q32,53 44,44" fill="none" stroke="#3A3F52" stroke-width="3" stroke-linecap="round"/>
+    <rect x="16.5" y="41" width="6" height="9" rx="3" fill="#3A3F52" stroke="#4D3427" stroke-width="1.6"/>
+    <rect x="41.5" y="41" width="6" height="9" rx="3" fill="#3A3F52" stroke="#4D3427" stroke-width="1.6"/>
+    <circle cx="32" cy="25" r="16" fill="#EFD3B4" stroke="#4D3427" stroke-width="2"/>
+    <path d="M16,26 Q15,7 32,7 Q49,7 48,26 L45,18 Q41,22 37,16 Q33,21 29,16 Q25,21 21,17 L18,24 Z" fill="#23262E" stroke="#4D3427" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M23,26.5 h6 M35,26.5 h6" stroke="#33241A" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="26" cy="28.6" r="1.1" fill="#33241A"/>
+    <circle cx="38" cy="28.6" r="1.1" fill="#33241A"/>
+    <path d="M23,31.5 q3,1.4 6,0 M35,31.5 q3,1.4 6,0" fill="none" stroke="#C7B6D6" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M30,35.5 q2,1 4,0" fill="none" stroke="#4D3427" stroke-width="1.6" stroke-linecap="round"/>
+  </svg>`,
+  laochen: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M12,64 Q13,47 24,42 L40,42 Q51,47 52,64 Z" fill="#4A6FA5" stroke="#4D3427" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M25,42 L32,50 L39,42" fill="#3D5C8C" stroke="#4D3427" stroke-width="2" stroke-linejoin="round"/>
+    <rect x="44" y="50" width="7" height="13" rx="3" fill="#B8C0CC" stroke="#4D3427" stroke-width="1.8"/>
+    <rect x="45.5" y="46.5" width="4" height="4" rx="1.2" fill="#3A3F52" stroke="#4D3427" stroke-width="1.4"/>
+    <circle cx="32" cy="25" r="16" fill="#E0B48C" stroke="#4D3427" stroke-width="2"/>
+    <path d="M16,22 Q18,8 32,8 Q46,8 48,22 L44,15 Q38,18 32,14 Q26,18 20,15 Z" fill="#6E6E76" stroke="#4D3427" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M16,22 q-1,4 0,7 M48,22 q1,4 0,7" stroke="#9AA0A8" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+    <path d="M23,19 q3,-1.6 6,-0.6 M35,18.4 q3,-1 6,0.6" fill="none" stroke="#6E6E76" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M22,25 q3,-2.6 6,0 M36,25 q3,-2.6 6,0" fill="none" stroke="#33241A" stroke-width="2" stroke-linecap="round"/>
+    <path d="M21.5,23.5 l-2.5,-1 M21.5,26.5 l-2.5,0.6" stroke="#B98D64" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M26,33 q6,4.6 12,0" fill="none" stroke="#4D3427" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="22" cy="30" rx="2.6" ry="1.8" fill="#E89A7A" opacity="0.7"/>
+    <ellipse cx="42" cy="30" rx="2.6" ry="1.8" fill="#E89A7A" opacity="0.7"/>
+  </svg>`,
+  susu: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M12,64 Q13,47 24,42 L40,42 Q51,47 52,64 Z" fill="#CE8F62" stroke="#4D3427" stroke-width="2" stroke-linejoin="round"/>
+    <rect x="21" y="49" width="22" height="4.6" rx="1.6" fill="#D96C6C" stroke="#4D3427" stroke-width="1.6"/>
+    <rect x="23" y="53.6" width="20" height="4.6" rx="1.6" fill="#6CA6D9" stroke="#4D3427" stroke-width="1.6"/>
+    <rect x="21" y="58.2" width="22" height="4.6" rx="1.6" fill="#E3B23C" stroke="#4D3427" stroke-width="1.6"/>
+    <circle cx="20" cy="55" r="3.4" fill="#F6DCC0" stroke="#4D3427" stroke-width="1.6"/>
+    <circle cx="44" cy="55" r="3.4" fill="#F6DCC0" stroke="#4D3427" stroke-width="1.6"/>
+    <circle cx="32" cy="25" r="16" fill="#F6DCC0" stroke="#4D3427" stroke-width="2"/>
+    <path d="M16,24 Q16,7 32,7 Q48,7 48,24 L46,14 Q40,18 32,14 Q24,18 18,14 Z" fill="#4A3B33" stroke="#4D3427" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M16,24 q-2,6 0,10 M48,24 q2,6 0,10" fill="none" stroke="#4A3B33" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="26.5" cy="26" r="1.6" fill="#33241A"/>
+    <circle cx="37.5" cy="26" r="1.6" fill="#33241A"/>
+    <path d="M23.5,29.8 q3,1.4 6,0 M34.5,29.8 q3,1.4 6,0" fill="none" stroke="#E58A8A" stroke-width="1.4" stroke-linecap="round"/>
+    <ellipse cx="21.5" cy="32.5" rx="2.6" ry="1.7" fill="#F7C9CE"/>
+    <ellipse cx="42.5" cy="32.5" rx="2.6" ry="1.7" fill="#F7C9CE"/>
+    <path d="M29.5,34.8 q2.5,-1.4 5,0" fill="none" stroke="#4D3427" stroke-width="1.6" stroke-linecap="round"/>
+  </svg>`
+};
+
 const CUSTOMERS = {
   linzhou: {
-    name: "林舟", role: "修 Bug 程序员", avatar: "🧑‍💻",
+    name: "林舟", role: "修 Bug 程序员", avatar: "linzhou",
     arrival: ["等这个版本上线……就能来吃饭了。", "趁服务器编译的间隙，来一单。", "这个点还醒着的，都是同类。"],
     orders: {
       coffee: ["冰美式。把焦虑冻成碎冰。", "星光美式，要冰的——脑子正打结。"],
@@ -710,7 +827,7 @@ const CUSTOMERS = {
     timeout: ["（肩膀垮下）……那就继续修吧。", "没事，我早就习惯了。"]
   },
   xiaoman: {
-    name: "小满", role: "赶稿插画师", avatar: "🎨",
+    name: "小满", role: "赶稿插画师", avatar: "xiaoman",
     arrival: ["求你了，截稿日……让我喘口气！", "这张必须画完！先垫垫肚子！", "嘿嘿，夜里的灵感最多。"],
     orders: {
       coffee: ["冰美式！画笔不能停，眼睛不能闭。"],
@@ -721,7 +838,7 @@ const CUSTOMERS = {
     timeout: ["我是不是废了……画不动了……", "（趴在桌上）死线又逼近了一格……"]
   },
   ache: {
-    name: "阿澈", role: "失眠夜猫子", avatar: "🦉",
+    name: "阿澈", role: "失眠夜猫子", avatar: "ache",
     forcedItem: "oden",
     arrival: ["……嗯。（安静坐下）", "望了一会儿窗，走了进来。", "降噪耳机摘下来了，想听听热汤的声音。"],
     orders: { oden: ["喝汤就行。"] },
@@ -729,7 +846,7 @@ const CUSTOMERS = {
     timeout: ["（无声地站起身，轻轻点了点头。）"]
   },
   laochen: {
-    name: "老陈", role: "末班车司机", avatar: "🚌",
+    name: "老陈", role: "末班车司机", avatar: "laochen",
     arrival: ["嘿嘿，104 路收车了，顺道过来一趟！", "跟你说，这巷子里就属你家的灯最亮！", "开末班车的人的夜，从你这一口开始。"],
     orders: {
       coffee: ["黑咖啡！开了一晚车，眼神不能糊！"],
@@ -740,7 +857,7 @@ const CUSTOMERS = {
     timeout: ["没事没事，我就是个开公交车的，哪能顿顿都有着……"]
   },
   susu: {
-    name: "苏苏", role: "熬夜考研党", avatar: "📚",
+    name: "苏苏", role: "熬夜考研党", avatar: "susu",
     arrival: ["再做一道题就睡……哦不对，先买个夜宵。", "明天还要模考……得补充体力。", "（抱着一摞资料，在门口犹豫了一下）"],
     orders: {
       coffee: ["咖啡！再做一套模拟卷，得撑住！"],
@@ -929,6 +1046,103 @@ const SFX = {
   nightFail() { [392, 311.13, 261.63].forEach((f, i) => tone(f, { dur: 0.24, vol: 0.08, delay: i * 0.17 })); }
 };
 
+// ---------- BGM：深夜便利店氛围循环（Web Audio 合成，无音频文件，轻柔不喧宾夺主） ----------
+// 结构：四小节循环和弦垫（Fmaj7→Em7→Dm9→Cmaj9，慢起音长收尾）+ 稀疏五声高音点缀
+//       + 棕噪声低通「房间音」（模拟凌晨冰箱嗡嗡声）。全部经 BGM.gain → masterGain，
+//       因此现有静音开关（M / 🔊 按钮）一并控制；暂停或切标签页时自动淡出（duck）。
+const BGM_BAR = 3.6; // 每小节（一个和弦）秒数
+const BGM_CHORDS = [
+  [174.61, 220.00, 261.63, 329.63], // Fmaj7
+  [164.81, 196.00, 246.94, 293.66], // Em7
+  [146.83, 174.61, 220.00, 329.63], // Dm9
+  [130.81, 164.81, 196.00, 293.66]  // Cmaj9
+];
+const BGM_SPARKLE = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50]; // 高音五声点缀
+const BGM = { started: false, timer: null, nextBar: 0, bar: 0, gain: null, ducked: false };
+
+function bgmVoice(freq, t, dur, vol, type) {
+  const osc = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  osc.type = type || "sine";
+  osc.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(vol, t + Math.min(1.1, dur * 0.35)); // 慢起音，柔和进入
+  g.gain.setValueAtTime(vol, t + dur * 0.55);
+  g.gain.linearRampToValueAtTime(0.0001, t + dur);                    // 长收尾，与下一小节交叠
+  osc.connect(g);
+  g.connect(BGM.gain);
+  osc.start(t);
+  osc.stop(t + dur + 0.05);
+}
+
+function bgmHum() {
+  const len = Math.floor(audioCtx.sampleRate * 2);
+  const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+  const d = buf.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < len; i++) { // 棕噪声：低频率 room tone，像凌晨的冰箱嗡嗡声
+    const white = Math.random() * 2 - 1;
+    last = (last + 0.02 * white) / 1.02;
+    d[i] = last * 3.5;
+  }
+  const src = audioCtx.createBufferSource();
+  src.buffer = buf;
+  src.loop = true;
+  const lp = audioCtx.createBiquadFilter();
+  lp.type = "lowpass";
+  lp.frequency.value = 240;
+  const g = audioCtx.createGain();
+  g.gain.value = 0.05;
+  src.connect(lp); lp.connect(g); g.connect(BGM.gain);
+  src.start();
+}
+
+function bgmScheduleBar(t) {
+  const chord = BGM_CHORDS[BGM.bar % BGM_CHORDS.length];
+  chord.forEach((f, i) => bgmVoice(f, t + i * 0.06, BGM_BAR + 1.4, 0.028 - i * 0.003, i === 0 ? "sine" : "triangle"));
+  if (Math.random() < 0.55) { // 稀疏星光点缀：并非每小节都有，避免听觉疲劳
+    const f = randomFrom(BGM_SPARKLE);
+    bgmVoice(f, t + 0.4 + Math.random() * (BGM_BAR - 1.2), 1.4, 0.016, "sine");
+    if (Math.random() < 0.3) bgmVoice(f * 1.5, t + 1.6 + Math.random() * (BGM_BAR - 1.7), 1.1, 0.01, "sine");
+  }
+}
+
+function bgmTick() {
+  if (!audioCtx || !BGM.gain) return;
+  if (audioCtx.state !== "running") { BGM.nextBar = audioCtx.currentTime + 0.25; return; } // 静音/恢复后重新对齐，避免和弦齐发
+  const horizon = audioCtx.currentTime + 0.9;
+  while (BGM.nextBar < horizon) {
+    if (!BGM.ducked) bgmScheduleBar(BGM.nextBar);
+    BGM.nextBar += BGM_BAR;
+    BGM.bar += 1;
+  }
+}
+
+function bgmStart() {
+  const ctx = ensureAudio();
+  if (!ctx || BGM.started) return;
+  BGM.started = true;
+  BGM.gain = ctx.createGain();
+  BGM.gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+  BGM.gain.gain.linearRampToValueAtTime(1, ctx.currentTime + 3); // 3 秒慢入，不抢事件音效
+  BGM.gain.connect(masterGain);
+  bgmHum();
+  BGM.nextBar = ctx.currentTime + 0.15;
+  BGM.bar = 0;
+  bgmTick();
+  BGM.timer = setInterval(bgmTick, 400); // 前瞻调度：只提前 0.9s 排程，不受主线程抖动影响
+}
+
+function bgmSetDuck(duck) {
+  BGM.ducked = duck;
+  if (!BGM.gain || !audioCtx) return;
+  const t = audioCtx.currentTime;
+  const cur = Math.max(0.0001, BGM.gain.gain.value);
+  BGM.gain.gain.cancelScheduledValues(t);
+  BGM.gain.gain.setValueAtTime(cur, t);
+  BGM.gain.gain.linearRampToValueAtTime(duck ? 0.0001 : 1, t + 0.5);
+}
+
 // ---------- 团子 SVG（识别锚点见设定表：橘猫虎斑/白肚白爪/深蓝围裙/金星徽章/琥珀圆眼） ----------
 function tuanziSVG() {
   return `<svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -1093,6 +1307,20 @@ function freshState() {
 
 let G = freshState();
 
+// ---------- 无障碍：prefers-reduced-motion（减少动态效果）----------
+// CSS 侧由 @media (prefers-reduced-motion: reduce) 关闭装饰动画；
+// JS 侧在此关闭震屏、并把粒子数量显著削减（保留低密度星光作为正反馈）。
+const motionMQ = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+let reducedMotion = !!(motionMQ && motionMQ.matches);
+if (motionMQ) {
+  const onMotionPrefChange = (e) => {
+    reducedMotion = e.matches;
+    if (reducedMotion) { G.shake = 0; el.shaker.style.transform = ""; }
+  };
+  if (motionMQ.addEventListener) motionMQ.addEventListener("change", onMotionPrefChange);
+  else if (motionMQ.addListener) motionMQ.addListener(onMotionPrefChange); // 旧版 Safari 回退
+}
+
 function randomFrom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 function lerp(a, b, t) { return a + (b - a) * t; }
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
@@ -1115,12 +1343,14 @@ function stagePos(targetEl) {
 
 function addParticles(list) {
   for (const p of list) G.particles.push(p);
-  if (G.particles.length > 240) G.particles.splice(0, G.particles.length - 240);
+  const cap = reducedMotion ? 90 : 240;
+  if (G.particles.length > cap) G.particles.splice(0, G.particles.length - cap);
 }
 
 function burst(x, y, opts) {
   const o = opts || {};
-  const n = o.n || 14;
+  let n = o.n || 14;
+  if (reducedMotion) n = Math.max(3, Math.round(n * 0.35)); // 减少动态模式：粒子削减约 65%
   const colors = o.colors || ["#FFD166", "#FFE9A8", "#ff9f43"];
   const speed = o.speed || 150;
   const life = o.life || 0.7;
@@ -1147,6 +1377,7 @@ function burst(x, y, opts) {
 }
 
 function starRain(n) {
+  if (reducedMotion) n = Math.max(6, Math.round(n * 0.3));
   const r = el.stage.getBoundingClientRect();
   const list = [];
   for (let i = 0; i < n; i++) {
@@ -1213,7 +1444,10 @@ function drawParticles() {
 }
 
 // ---------- 屏幕震动 ----------
-function addShake(mag) { G.shake = Math.min(13, G.shake + mag); }
+function addShake(mag) {
+  if (reducedMotion) return; // 减少动态模式：完全关闭震屏
+  G.shake = Math.min(13, G.shake + mag);
+}
 
 function applyShake(dt) {
   if (G.shake > 0.15) {
@@ -1302,7 +1536,7 @@ function renderSlot(i) {
 
   slotEl.innerHTML = `
     ${bubbleHTML}
-    <div class="avatar-ring" style="border-color:${ringColor}">${c.profile.avatar}</div>
+    <div class="avatar-ring" style="border-color:${ringColor}">${AVATARS[c.profile.avatar] || ""}</div>
     <div class="customer-name">${c.profile.name}</div>
     <div class="customer-role">${c.profile.role}</div>
     <div class="demand">「${c.demandText}」</div>
@@ -1844,7 +2078,7 @@ function showNightCard(idx) {
   if (nc) {
     const p = CUSTOMERS[nc];
     el.cardCustomer.classList.remove("hidden");
-    el.ccAvatar.textContent = p.avatar;
+    el.ccAvatar.innerHTML = AVATARS[p.avatar] || "";
     el.ccName.textContent = `新面孔 · ${p.name}（${p.role}）`;
     el.ccLine.textContent = "「" + randomFrom(p.arrival) + "」";
   } else {
@@ -1859,6 +2093,7 @@ function showNightCard(idx) {
 function setPaused(p) {
   if (!G.running || G.over) return;
   G.paused = p;
+  bgmSetDuck(p || document.hidden); // 暂停时 BGM 淡出，恢复时淡入
   if (p) {
     showOverlay("pause");
   } else {
@@ -1868,7 +2103,12 @@ function setPaused(p) {
 }
 
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden && G.running && !G.paused && !G.over) setPaused(true);
+  if (document.hidden) {
+    if (G.running && !G.paused && !G.over) setPaused(true);
+    else bgmSetDuck(true);
+  } else {
+    bgmSetDuck(G.paused);
+  }
 });
 
 // ---------- 输入 ----------
@@ -1935,16 +2175,20 @@ function toggleMute() {
   persistSave();
   el.muteBtn.textContent = save.muted ? "🔇" : "🔊";
   if (save.muted && audioCtx) { audioCtx.suspend().catch(() => {}); }
-  if (!save.muted) { ensureAudio(); SFX.click(); }
+  if (!save.muted) { ensureAudio(); bgmStart(); SFX.click(); }
 }
 el.muteBtn.addEventListener("click", toggleMute);
 el.muteBtn.textContent = save.muted ? "🔇" : "🔊";
 
-// 首次交互时解锁音频（浏览器自动播放策略）
-window.addEventListener("pointerdown", function unlockOnce() {
+// 首次交互时解锁音频并启动 BGM（浏览器自动播放策略：pointerdown / keydown 均算用户手势）
+function firstInteractionUnlock() {
   ensureAudio();
-  window.removeEventListener("pointerdown", unlockOnce);
-}, { once: true });
+  if (!save.muted) bgmStart();
+  window.removeEventListener("pointerdown", firstInteractionUnlock);
+  window.removeEventListener("keydown", firstInteractionUnlock);
+}
+window.addEventListener("pointerdown", firstInteractionUnlock);
+window.addEventListener("keydown", firstInteractionUnlock);
 
 // ---------- 启动 ----------
 window.addEventListener("resize", resizeFX);
@@ -1960,7 +2204,10 @@ window.__starlight = {
   serve: serveItem,
   start: startNight,
   setPaused,
-  persist: persistSave
+  persist: persistSave,
+  bgmInfo: () => ({ started: BGM.started, ducked: BGM.ducked, ctx: audioCtx ? audioCtx.state : null, muted: save.muted }),
+  reduced: () => reducedMotion,
+  addShake
 };
 
 })();
